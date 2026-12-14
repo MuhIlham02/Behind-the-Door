@@ -4,8 +4,8 @@ using Godot;
 /// Karakter Lana khusus pada Arena Boss Fight (Scene 10):
 /// - 100 HP
 /// - Gerak WASD + Animation State Machine 2 threshold (0.1 / 0.05)
-/// - Dodge (Space): cooldown 1.2 detik + kebal serangan selama dash
-/// - Tembak (Klik Kiri ke arah kursor): Damage 10 HP, cooldown 0.6 detik, terkunci sampai Cahaya Keberanian
+/// - Dodge (Space): cooldown 1.2 detik + kebal serangan selama dash (membatalkan animasi tembak)
+/// - Tembak (Klik Kiri ke arah kursor): Damage 10 HP, cooldown 0.6 detik, memutar animasi shoot_*
 /// </summary>
 public partial class BattlePlayer : CharacterBody2D
 {
@@ -50,6 +50,7 @@ public partial class BattlePlayer : CharacterBody2D
 	private Vector2 _dodgeDirection = Vector2.Up;
 
 	private double _shootCooldownLeft = 0.0;
+	private double _shootAnimLeft = 0.0;
 	private double _hitInvulnLeft = 0.0;
 	private double _hurtAnimLeft = 0.0;
 
@@ -63,7 +64,8 @@ public partial class BattlePlayer : CharacterBody2D
 		AddToGroup("Player");
 		MotionMode = MotionModeEnum.Floating;
 
-		_animasi = GetNode<AnimatedSprite2D>("Sprite2D");
+		// Disesuaikan dengan nama node "AnimatedSprite2D" pada Player.tscn terbaru
+		_animasi = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		CallDeferred(nameof(SetSpawnPosition));
 	}
 
@@ -91,8 +93,9 @@ public partial class BattlePlayer : CharacterBody2D
 			return;
 		}
 
-		// Update semua timer cooldown
+		// Update semua timer cooldown & durasi animasi
 		if (_shootCooldownLeft > 0.0) _shootCooldownLeft = Mathf.Max(0.0, _shootCooldownLeft - delta);
+		if (_shootAnimLeft > 0.0) _shootAnimLeft = Mathf.Max(0.0, _shootAnimLeft - delta);
 		if (_hitInvulnLeft > 0.0) _hitInvulnLeft = Mathf.Max(0.0, _hitInvulnLeft - delta);
 		if (_hurtAnimLeft > 0.0) _hurtAnimLeft = Mathf.Max(0.0, _hurtAnimLeft - delta);
 
@@ -106,11 +109,14 @@ public partial class BattlePlayer : CharacterBody2D
 		if (arah.Length() > WalkEnterThreshold)
 		{
 			_facingDirection = arah.Normalized();
+			// Batalkan sisa animasi tembak jika pemain langsung bergerak menghindar
+			_shootAnimLeft = 0.0;
 		}
 
 		// Cek input Dodge (Space)
 		if (!_isDodging && _dodgeCooldownLeft <= 0.0 && Input.IsActionJustPressed("Dodge"))
 		{
+			_shootAnimLeft = 0.0;
 			StartDodge(arah.Length() > 0.1f ? arah.Normalized() : _facingDirection);
 		}
 
@@ -133,7 +139,8 @@ public partial class BattlePlayer : CharacterBody2D
 		}
 
 		// Cek input Menembak (Klik Kiri ke arah kursor mouse)
-		if (CanAttack && _shootCooldownLeft <= 0.0 && Input.IsActionPressed("Attack"))
+		bool tekanSerang = Input.IsActionPressed("Attack") || Input.IsMouseButtonPressed(MouseButton.Left);
+		if (CanAttack && _shootCooldownLeft <= 0.0 && tekanSerang)
 		{
 			ShootTowardCursor();
 		}
@@ -176,7 +183,7 @@ public partial class BattlePlayer : CharacterBody2D
 		if (aimDir == Vector2.Zero) aimDir = _facingDirection;
 
 		var shot = ProjectileScene.Instantiate<LightProjectile>();
-		shot.GlobalPosition = GlobalPosition + aimDir * 10f;
+		shot.GlobalPosition = GlobalPosition + aimDir * 14f;
 		shot.Direction = aimDir;
 		shot.Speed = ProjectileSpeed;
 		shot.Damage = ProjectileDamage;
@@ -184,8 +191,9 @@ public partial class BattlePlayer : CharacterBody2D
 
 		GetParent().AddChild(shot);
 		_shootCooldownLeft = ShootCooldown;
+		_shootAnimLeft = 0.35; // Putar animasi shoot_* selama 0.35 detik
 
-		// Arahkan hadap Lana sebentar ke arah tembakan
+		// Arahkan hadap Lana ke arah kursor saat menembak
 		_facingDirection = aimDir;
 	}
 
@@ -201,6 +209,10 @@ public partial class BattlePlayer : CharacterBody2D
 		{
 			CurrentAnimState = PlayerAnimState.Hurt;
 		}
+		else if (_shootAnimLeft > 0.0)
+		{
+			CurrentAnimState = PlayerAnimState.Shoot;
+		}
 		else
 		{
 			float normSpeed = Speed > 0f ? Velocity.Length() / Speed : 0f;
@@ -212,12 +224,17 @@ public partial class BattlePlayer : CharacterBody2D
 			{
 				CurrentAnimState = PlayerAnimState.Idle;
 			}
+			else if (CurrentAnimState == PlayerAnimState.Shoot)
+			{
+				CurrentAnimState = normSpeed > WalkEnterThreshold ? PlayerAnimState.Walk : PlayerAnimState.Idle;
+			}
 		}
 
 		string suffix = GetDirectionSuffix(_facingDirection);
 		string targetAnim = CurrentAnimState switch
 		{
 			PlayerAnimState.Walk => $"walk_{suffix}",
+			PlayerAnimState.Shoot => $"shoot_{suffix}",
 			PlayerAnimState.Dodge => $"dodge_{suffix}",
 			PlayerAnimState.Hurt => $"hurt_{suffix}",
 			_ => $"idle_{suffix}"
@@ -225,12 +242,21 @@ public partial class BattlePlayer : CharacterBody2D
 
 		if (_animasi.SpriteFrames.HasAnimation(targetAnim))
 		{
-			_animasi.Play(targetAnim);
+			if (_animasi.Animation != targetAnim || !_animasi.IsPlaying())
+			{
+				_animasi.Play(targetAnim);
+			}
 		}
 		else
 		{
 			string fallback = $"idle_{suffix}";
-			if (_animasi.SpriteFrames.HasAnimation(fallback)) _animasi.Play(fallback);
+			if (_animasi.SpriteFrames.HasAnimation(fallback))
+			{
+				if (_animasi.Animation != fallback || !_animasi.IsPlaying())
+				{
+					_animasi.Play(fallback);
+				}
+			}
 		}
 	}
 

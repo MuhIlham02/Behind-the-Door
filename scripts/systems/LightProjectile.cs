@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Proyektil Cahaya Keberanian (milik Lana, Damage 10) dan proyektil gelap (milik Bayangan, Damage 15).
-/// Otomatis hancur saat mengenai target atau membentur dinding arena.
+/// Memutar animasi "light" saat terbang dan "explode" saat mengenai target atau dinding arena.
 /// </summary>
 public partial class LightProjectile : Area2D
 {
@@ -13,34 +13,36 @@ public partial class LightProjectile : Area2D
 	public bool IsPlayerShot = true;
 
 	private double _lifetime = 3.5;
+	private bool _sudahMeledak = false;
+	private AnimatedSprite2D _animasi;
+	private CollisionShape2D _hitbox;
 
 	public override void _Ready()
 	{
+		_animasi = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		_hitbox = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+
 		BodyEntered += OnBodyEntered;
 		ZIndex = 10;
-		QueueRedraw();
-	}
 
-	public override void _Draw()
-	{
-		Color warnaInti;
-		Color warnaGlow;
-
-		if (IsPlayerShot)
+		if (_animasi != null)
 		{
-			// Cahaya Keberanian Lana (emas terang)
-			warnaInti = new Color(1.0f, 1.0f, 0.85f, 1.0f);
-			warnaGlow = new Color(1.0f, 0.85f, 0.25f, 0.42f);
-		}
-		else
-		{
-			// Serangan Sosok Bayangan (ungu gelap bercahaya)
-			warnaInti = new Color(0.82f, 0.28f, 1.0f, 1.0f);
-			warnaGlow = new Color(0.40f, 0.05f, 0.60f, 0.50f);
-		}
+			_animasi.AnimationFinished += OnAnimationFinished;
+			_animasi.Visible = true;
 
-		DrawCircle(Vector2.Zero, 6.0f, warnaGlow);
-		DrawCircle(Vector2.Zero, 3.0f, warnaInti);
+			if (IsPlayerShot)
+			{
+				// Cahaya asli (emas/putih) untuk tembakan Lana
+				_animasi.Modulate = Colors.White;
+			}
+			else
+			{
+				// Otomatis menggelapkan sprite cahaya menjadi ungu gelap untuk tembakan Sosok Bayangan
+				_animasi.Modulate = new Color(0.45f, 0.12f, 0.75f, 1.0f);
+			}
+
+			_animasi.Play("light");
+		}
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -49,6 +51,8 @@ public partial class LightProjectile : Area2D
 		{
 			return;
 		}
+
+		if (_sudahMeledak) return;
 
 		Position += Direction * Speed * (float)delta;
 
@@ -61,19 +65,47 @@ public partial class LightProjectile : Area2D
 
 	private void OnBodyEntered(Node2D body)
 	{
+		if (_sudahMeledak) return;
+
 		if (IsPlayerShot && body is ShadowEnemy enemy)
 		{
 			enemy.TakeDamage(Damage);
-			QueueFree();
+			PicuLedakan();
 		}
 		else if (!IsPlayerShot && body is BattlePlayer player)
 		{
 			player.TakeDamage(Damage);
-			QueueFree();
+			PicuLedakan();
 		}
 		else if (body is TileMapLayer || body is StaticBody2D)
 		{
-			// Hancur saat menabrak dinding arena
+			PicuLedakan();
+		}
+	}
+
+	private void PicuLedakan()
+	{
+		_sudahMeledak = true;
+
+		if (_hitbox != null)
+		{
+			_hitbox.SetDeferred("disabled", true);
+		}
+
+		if (_animasi != null && _animasi.SpriteFrames != null && _animasi.SpriteFrames.HasAnimation("explode"))
+		{
+			_animasi.Play("explode");
+		}
+		else
+		{
+			QueueFree();
+		}
+	}
+
+	private void OnAnimationFinished()
+	{
+		if (_animasi != null && _animasi.Animation == "explode")
+		{
 			QueueFree();
 		}
 	}

@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="GameProject_Kelompok2"
+config/name="Behind the Door"
 run/main_scene="uid://bjt15cmg0u1pb"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"

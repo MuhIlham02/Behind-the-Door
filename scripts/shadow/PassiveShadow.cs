@@ -37,7 +37,7 @@ public partial class PassiveShadow : Node2D
 			AddChild(_sprite);
 		}
 
-		Texture2D tex = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Blue_Idle_Front_Down.png");
+		Texture2D tex = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Front-Idle.png");
 		_sprite.Texture = tex;
 		_sprite.Modulate = new Color(0.12f, 0.07f, 0.18f, 0.92f);
 		ZIndex = 5;

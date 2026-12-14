@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cvvwvtrije2p6"
-path="res://.godot/imported/Blue_Idle_Front_Down.png-dfecb0a203df2b96e86f463a697fc855.ctex"
+uid="uid://d0jih0nenb005"
+path="res://.godot/imported/Lana's Back-Shoot.png-bf74ba343c6eb37745a789566634bb68.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Blue_Idle_Front_Down.png"
-dest_files=["res://.godot/imported/Blue_Idle_Front_Down.png-dfecb0a203df2b96e86f463a697fc855.ctex"]
+source_file="res://assets/player/Lana's Back-Shoot.png"
+dest_files=["res://.godot/imported/Lana's Back-Shoot.png-bf74ba343c6eb37745a789566634bb68.ctex"]
 
 [params]
 

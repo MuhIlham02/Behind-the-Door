@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0qjf4afd655q"
-path="res://.godot/imported/Blue_Idle_Left.png-4caf8e749979ba2975c08b44d8e2928a.ctex"
+uid="uid://ctcs45li34w60"
+path="res://.godot/imported/Lana's Left-Idle.png-ef981d616c04b475be3870de09ad0888.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Blue_Idle_Left.png"
-dest_files=["res://.godot/imported/Blue_Idle_Left.png-4caf8e749979ba2975c08b44d8e2928a.ctex"]
+source_file="res://assets/player/Lana's Left-Idle.png"
+dest_files=["res://.godot/imported/Lana's Left-Idle.png-ef981d616c04b475be3870de09ad0888.ctex"]
 
 [params]
 

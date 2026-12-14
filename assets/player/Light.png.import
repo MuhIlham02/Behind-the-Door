@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl3esm760o1ya"
-path="res://.godot/imported/Blue_Idle_Right.png-c05187c20297e8b53871a0182016533e.ctex"
+uid="uid://tonefc1lbrni"
+path="res://.godot/imported/Light.png-763f0fa424e74c6ce745c7ab228e00ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Blue_Idle_Right.png"
-dest_files=["res://.godot/imported/Blue_Idle_Right.png-c05187c20297e8b53871a0182016533e.ctex"]
+source_file="res://assets/player/Light.png"
+dest_files=["res://.godot/imported/Light.png-763f0fa424e74c6ce745c7ab228e00ab.ctex"]
 
 [params]
 

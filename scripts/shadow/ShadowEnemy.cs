@@ -42,9 +42,10 @@ public partial class ShadowEnemy : CharacterBody2D
 	[ExportGroup("Serangan & Isyarat Visual (Telegraph)")]
 	[Export] public double NormalShootInterval = 1.0;
 	[Export] public double DesperationShootInterval = 0.6;
-	[Export] public double TelegraphDuration = 0.4; // Sesuai GDD: 0.3 - 0.5 detik
+	[Export] public double TelegraphDuration = 0.4;
 
-	[ExportGroup("Sprite Arah (Opsional)")]
+	// Dipertahankan agar kompatibel dengan LivingRoomController.cs
+	[ExportGroup("Sprite Arah (Kompatibilitas)")]
 	[Export] public Texture2D TextureDepan;
 	[Export] public Texture2D TextureBelakang;
 	[Export] public Texture2D TextureKiri;
@@ -62,8 +63,7 @@ public partial class ShadowEnemy : CharacterBody2D
 
 	private CharacterBody2D _targetPlayer;
 	private AnimatedSprite2D _animSprite;
-	private Sprite2D _normalSprite;
-	private Color _baseSpriteColor = new Color(0.28f, 0.20f, 0.36f, 1f);
+	private Color _baseSpriteColor = new Color(0.094f, 0.047f, 0.141f, 1f);
 
 	private GridPathfinder _pathfinder;
 	private List<Vector2> _currentPath = new();
@@ -77,6 +77,7 @@ public partial class ShadowEnemy : CharacterBody2D
 	private double _telegraphTimer = 0.0;
 	private Vector2 _lockedAimDirection = Vector2.Down;
 	private double _contactDamageTimer = 0.0;
+	private double _shootAnimTimer = 0.0;
 
 	public override void _Ready()
 	{
@@ -84,11 +85,11 @@ public partial class ShadowEnemy : CharacterBody2D
 		AddToGroup("Enemy");
 		MotionMode = MotionModeEnum.Floating;
 
-		_animSprite = GetNodeOrNull<AnimatedSprite2D>("Sprite2D");
-		_normalSprite = GetNodeOrNull<Sprite2D>("Sprite2D");
-
-		if (_normalSprite != null) _baseSpriteColor = _normalSprite.Modulate;
-		else if (_animSprite != null) _baseSpriteColor = _animSprite.Modulate;
+		_animSprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		if (_animSprite != null)
+		{
+			_baseSpriteColor = _animSprite.Modulate;
+		}
 
 		CallDeferred(nameof(InitPathfinder));
 	}
@@ -103,14 +104,11 @@ public partial class ShadowEnemy : CharacterBody2D
 
 		if (floorLayer != null)
 		{
-			_pathfinder = new GridPathfinder { UseBfs = false }; // A* Grid Pathfinding
+			_pathfinder = new GridPathfinder { UseBfs = false };
 			_pathfinder.BuildFromTileMaps(floorLayer, furnitureLayer);
 		}
 	}
 
-	/// <summary>
-	/// Mengaktifkan pengejaran langsung (dipanggil oleh LivingRoomController di Scene 6).
-	/// </summary>
 	public void StartChaseImmediately()
 	{
 		Mode = ShadowEnemyMode.ChaseOnly;
@@ -120,9 +118,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		CurrentState = ShadowAiState.Chase;
 	}
 
-	/// <summary>
-	/// Memulai pertarungan Boss langsung (dipanggil oleh BossFightController di Scene 10).
-	/// </summary>
 	public void StartBossBattle()
 	{
 		Mode = ShadowEnemyMode.BossFight;
@@ -137,16 +132,20 @@ public partial class ShadowEnemy : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (_shootAnimTimer > 0.0)
+			_shootAnimTimer -= delta;
+
 		if (CurrentHp <= 0 || !IsActive)
 		{
 			Velocity = Vector2.Zero;
+			UpdateAnimasiMusuh(Vector2.Down);
 			return;
 		}
 
-		// Berhenti bergerak ketika dialog sedang terbuka
 		if (GameManager.Instance != null && GameManager.Instance.IsDialogueActive)
 		{
 			Velocity = Vector2.Zero;
+			UpdateAnimasiMusuh(Vector2.Down);
 			return;
 		}
 
@@ -159,7 +158,6 @@ public partial class ShadowEnemy : CharacterBody2D
 
 		float jarak = GlobalPosition.DistanceTo(_targetPlayer.GlobalPosition);
 		Vector2 arahKePlayer = (_targetPlayer.GlobalPosition - GlobalPosition).Normalized();
-		UpdateArahMusuh(arahKePlayer);
 
 		if (Mode == ShadowEnemyMode.ChaseOnly)
 		{
@@ -169,6 +167,8 @@ public partial class ShadowEnemy : CharacterBody2D
 		{
 			ProcessBossFightMode(delta, jarak, arahKePlayer);
 		}
+
+		UpdateAnimasiMusuh(arahKePlayer);
 	}
 
 	// ==================== MODE 1: CHASE SEQUENCE (SCENE 6) ====================
@@ -193,7 +193,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		CurrentState = ShadowAiState.Chase;
 		MoveAlongPath(delta, Speed, arahKePlayer);
 
-		// Cek apakah berhasil menangkap Player (via jarak atau tabrakan hitbox)
 		bool menyentuh = jarak <= CatchDistance;
 		if (!menyentuh)
 		{
@@ -220,7 +219,6 @@ public partial class ShadowEnemy : CharacterBody2D
 
 	private void ProcessBossFightMode(double delta, float jarak, Vector2 arahKePlayer)
 	{
-		// Hysteresis HP untuk mode agresif / Desperation (<= 30% masuk, > 40% keluar)
 		float hpRatio = MaxHp > 0 ? (float)CurrentHp / MaxHp : 0f;
 		if (!IsDesperationMode && hpRatio <= 0.30f)
 		{
@@ -232,7 +230,6 @@ public partial class ShadowEnemy : CharacterBody2D
 			IsDesperationMode = false;
 		}
 
-		// Transisi state FSM menggunakan 2 ambang jarak (hysteresis)
 		if (!_isAggro)
 		{
 			if (jarak <= DetectionRange)
@@ -278,10 +275,8 @@ public partial class ShadowEnemy : CharacterBody2D
 				break;
 		}
 
-		// Serangan proyektil dengan isyarat visual berkedip (telegraph 0.3-0.5 detik)
 		ProcessBossShooting(delta, arahKePlayer);
 
-		// Contact damage jika Player menabrak badan Boss
 		_contactDamageTimer += delta;
 		for (int i = 0; i < GetSlideCollisionCount(); i++)
 		{
@@ -302,7 +297,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		{
 			_telegraphTimer -= delta;
 
-			// Efek berkedip terang sebagai isyarat sebelum menembak
 			bool flashOn = Mathf.FloorToInt((float)(_telegraphTimer * 22.0)) % 2 == 0;
 			SetSpriteTint(flashOn ? new Color(1.0f, 0.55f, 1.0f, 1f) : _baseSpriteColor);
 
@@ -356,46 +350,47 @@ public partial class ShadowEnemy : CharacterBody2D
 		MoveAndSlide();
 	}
 
-	private void UpdateArahMusuh(Vector2 arah)
+	private void UpdateAnimasiMusuh(Vector2 arah)
 	{
-		if (_animSprite != null)
+		if (_animSprite == null || _animSprite.SpriteFrames == null) return;
+
+		string suffixArah;
+		if (Mathf.Abs(arah.X) > Mathf.Abs(arah.Y))
+			suffixArah = arah.X > 0 ? "kanan" : "kiri";
+		else
+			suffixArah = arah.Y > 0 ? "bawah" : "atas";
+
+		string prefix;
+		if (_shootAnimTimer > 0.0)
+			prefix = "shoot";
+		else if (Velocity.Length() > 5.0f)
+			prefix = "walk";
+		else
+			prefix = "idle";
+
+		string targetAnim = $"{prefix}_{suffixArah}";
+		if (_animSprite.SpriteFrames.HasAnimation(targetAnim))
 		{
-			if (Mathf.Abs(arah.X) > Mathf.Abs(arah.Y))
+			if (_animSprite.Animation != targetAnim || !_animSprite.IsPlaying())
 			{
-				_animSprite.Play(arah.X > 0 ? "idle_kanan" : "idle_kiri");
-			}
-			else
-			{
-				_animSprite.Play(arah.Y > 0 ? "idle_bawah" : "idle_atas");
-			}
-		}
-		else if (_normalSprite != null)
-		{
-			if (Mathf.Abs(arah.X) > Mathf.Abs(arah.Y))
-			{
-				if (arah.X > 0 && TextureKanan != null) _normalSprite.Texture = TextureKanan;
-				else if (arah.X < 0 && TextureKiri != null) _normalSprite.Texture = TextureKiri;
-			}
-			else
-			{
-				if (arah.Y > 0 && TextureDepan != null) _normalSprite.Texture = TextureDepan;
-				else if (arah.Y < 0 && TextureBelakang != null) _normalSprite.Texture = TextureBelakang;
+				_animSprite.Play(targetAnim);
 			}
 		}
 	}
 
 	private void SetSpriteTint(Color color)
 	{
-		if (_normalSprite != null) _normalSprite.Modulate = color;
-		else if (_animSprite != null) _animSprite.Modulate = color;
+		if (_animSprite != null) _animSprite.Modulate = color;
 	}
 
 	private void ShootDarkLight(Vector2 arah)
 	{
 		if (ProjectileScene == null || _targetPlayer == null) return;
 
+		_shootAnimTimer = 0.35;
+
 		var shot = ProjectileScene.Instantiate<LightProjectile>();
-		shot.GlobalPosition = GlobalPosition;
+		shot.GlobalPosition = GlobalPosition + (arah * 16.0f);
 		shot.Direction = arah;
 		shot.Damage = ProjectileDamage;
 		shot.IsPlayerShot = false;
@@ -416,7 +411,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		CurrentHp = Mathf.Max(0, CurrentHp - damage);
 		EmitSignal(SignalName.HpChanged, CurrentHp);
 
-		// Efek kilat singkat saat Boss terkena tembakan cahaya Lana
 		SetSpriteTint(Colors.White);
 		GetTree().CreateTimer(0.1).Timeout += () =>
 		{

@@ -1,15 +1,11 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Komponen interaksi untuk semua objek naratif (Kasur, Laptop, HP, Wastafel, Kulkas, dll).
-/// Otomatis memunculkan pop-up [E] saat Lana mendekat.
-/// </summary>
 public partial class InteractableObject : Area2D
 {
 	[Export] public string ObjectId = "";
 	[Export] public string PromptText = "[E]";
-	[Export] public Vector2 PromptOffset = new Vector2(0, -16);
+	[Export] public Vector2 PromptOffset = new Vector2(0, -18);
 	[Export] public string DefaultDialogueId = "";
 	[Export] public string FallbackSpeaker = "Lana";
 	[Export] public string FallbackText = "";
@@ -17,20 +13,19 @@ public partial class InteractableObject : Area2D
 
 	[Signal] public delegate void InteractedEventHandler(string objectId);
 
-	/// <summary>
-	/// Hook opsional untuk controller ruangan (Tahap 5) jika interaksi tergantung fase cerita.
-	/// Kembalikan true jika interaksi sudah ditangani oleh controller ruangan.
-	/// </summary>
 	public Func<bool> CustomInteractHandler { get; set; }
 
 	private bool _isPlayerNear = false;
 	private Node2D _promptHolder;
+	private PanelContainer _promptBox;
 	private Label _promptLabel;
 	private double _floatTimer = 0.0;
 	private Vector2 _basePromptPos = Vector2.Zero;
 
 	public override void _Ready()
 	{
+		Monitoring = true;
+		Monitorable = true;
 		BodyEntered += OnBodyEntered;
 		BodyExited += OnBodyExited;
 
@@ -57,27 +52,66 @@ public partial class InteractableObject : Area2D
 			LightMode = CanvasItemMaterial.LightModeEnum.Unshaded
 		};
 
+		_promptBox = new PanelContainer
+		{
+			Material = unshadedMat,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+
+		var boxStyle = new StyleBoxFlat
+		{
+			BgColor = new Color(0.06f, 0.05f, 0.09f, 0.88f),
+			BorderColor = new Color(1.0f, 0.92f, 0.58f, 0.95f),
+			BorderWidthLeft = 2,
+			BorderWidthRight = 2,
+			BorderWidthTop = 2,
+			BorderWidthBottom = 2,
+			CornerRadiusTopLeft = 4,
+			CornerRadiusTopRight = 4,
+			CornerRadiusBottomLeft = 4,
+			CornerRadiusBottomRight = 4,
+			ContentMarginLeft = 10,
+			ContentMarginRight = 10,
+			ContentMarginTop = 4,
+			ContentMarginBottom = 4
+		};
+		_promptBox.AddThemeStyleboxOverride("panel", boxStyle);
+		_promptHolder.AddChild(_promptBox);
+
 		_promptLabel = new Label
 		{
 			Text = PromptText,
 			HorizontalAlignment = HorizontalAlignment.Center,
-			Position = new Vector2(-40, -14),
-			Size = new Vector2(80, 24),
+			VerticalAlignment = VerticalAlignment.Center,
 			Material = unshadedMat
 		};
 
 		if (pixelFont != null) _promptLabel.AddThemeFontOverride("font", pixelFont);
 		_promptLabel.AddThemeFontSizeOverride("font_size", 18);
-		_promptLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.94f, 0.65f, 1f));
+		_promptLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.95f, 0.68f, 1f));
 		_promptLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
-		_promptLabel.AddThemeConstantOverride("outline_size", 5);
+		_promptLabel.AddThemeConstantOverride("outline_size", 4);
 
-		_promptHolder.AddChild(_promptLabel);
+		_promptBox.AddChild(_promptLabel);
+		CallDeferred(nameof(CenterPromptBox));
+	}
+
+	private void CenterPromptBox()
+	{
+		if (_promptBox == null) return;
+		Vector2 size = _promptBox.GetCombinedMinimumSize();
+		_promptBox.Position = new Vector2(-size.X * 0.5f, -size.Y);
 	}
 
 	public override void _Process(double delta)
 	{
 		if (_promptHolder == null) return;
+
+		if (_promptLabel != null && _promptLabel.Text != PromptText)
+		{
+			_promptLabel.Text = PromptText;
+			CenterPromptBox();
+		}
 
 		bool sedangDialog = GameManager.Instance != null && GameManager.Instance.IsDialogueActive;
 		bool tampil = IsEnabled && _isPlayerNear && !sedangDialog && !GetTree().Paused;
@@ -86,7 +120,7 @@ public partial class InteractableObject : Area2D
 		if (tampil)
 		{
 			_floatTimer += delta * 4.5;
-			float offsetY = Mathf.Sin((float)_floatTimer) * 1.5f;
+			float offsetY = Mathf.Sin((float)_floatTimer) * 1.4f;
 			_promptHolder.Position = _basePromptPos + new Vector2(0, offsetY);
 		}
 	}
@@ -115,22 +149,20 @@ public partial class InteractableObject : Area2D
 		if (@event.IsActionPressed("Interact"))
 		{
 			GetViewport().SetInputAsHandled();
+			AudioManager.Instance?.PlaySfx(SfxType.Interact);
 			EmitSignal(SignalName.Interacted, ObjectId);
 
-			// 1. Jika controller ruangan menangani interaksi ini, serahkan ke sana
 			if (CustomInteractHandler != null && CustomInteractHandler.Invoke())
 			{
 				return;
 			}
 
-			// 2. Jika ada ID dialog default dari JSON, putar dialognya
 			if (!string.IsNullOrEmpty(DefaultDialogueId))
 			{
 				DialogueManager.Instance?.StartDialogue(DefaultDialogueId);
 				return;
 			}
 
-			// 3. Jika ada teks cadangan, tampilkan monolog singkat
 			if (!string.IsNullOrEmpty(FallbackText))
 			{
 				DialogueManager.Instance?.StartCustomDialogue(FallbackSpeaker, FallbackText);

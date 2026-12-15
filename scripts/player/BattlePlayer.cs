@@ -1,32 +1,26 @@
+using System;
 using Godot;
 
-/// <summary>
-/// Karakter Lana khusus pada Arena Boss Fight (Scene 10):
-/// - 100 HP
-/// - Gerak WASD + Animation State Machine 2 threshold (0.1 / 0.05)
-/// - Dodge (Space): cooldown 1.2 detik + kebal serangan selama dash (membatalkan animasi tembak)
-/// - Tembak (Klik Kiri ke arah kursor): Damage 10 HP, cooldown 0.6 detik, memutar animasi shoot_*
-/// </summary>
 public partial class BattlePlayer : CharacterBody2D
 {
 	[ExportGroup("Statistik & Gerakan")]
 	[Export] public int MaxHp = 100;
 	public int CurrentHp;
-	[Export] public float Speed = 155f;
-	[Export] public float WalkEnterThreshold = 0.1f;
-	[Export] public float WalkExitThreshold = 0.05f;
+	[Export] public float Speed = 140f;
+	[Export] public float WalkEnterThreshold = 0.05f;
+	[Export] public float WalkExitThreshold = 0.02f;
 
 	[ExportGroup("Mekanik Dodge (Space)")]
 	[Export] public float DodgeSpeed = 340f;
 	[Export] public double DodgeDuration = 0.22;
-	[Export] public double DodgeCooldown = 1.2; // Sesuai GDD 3.4b
+	[Export] public double DodgeCooldown = 1.2;
 
 	[ExportGroup("Mekanik Serangan Cahaya (Klik Kiri)")]
 	[Export] public PackedScene ProjectileScene;
-	[Export] public int ProjectileDamage = 10;   // Sesuai GDD 3.4c (10 tembakan = 100 HP)
-	[Export] public float ProjectileSpeed = 300f;
-	[Export] public double ShootCooldown = 0.6;  // Sesuai GDD 3.4c
-	[Export] public bool CanShoot = false;       // Tetap dipertahankan agar kompatibel dengan BossFight.tscn
+	[Export] public int ProjectileDamage = 10;
+	[Export] public float ProjectileSpeed = 360f;
+	[Export] public double ShootCooldown = 0.28;
+	[Export] public bool CanShoot = false;
 
 	public bool CanAttack
 	{
@@ -53,18 +47,19 @@ public partial class BattlePlayer : CharacterBody2D
 	private double _shootAnimLeft = 0.0;
 	private double _hitInvulnLeft = 0.0;
 	private double _hurtAnimLeft = 0.0;
+	private double _footstepTimer = 0.0;
+	private readonly RandomNumberGenerator _rng = new();
 
 	public override void _Ready()
 	{
-		// Paksa 100 HP sesuai GDD (menimpa nilai lama MaxHp=6 yang sempat tersimpan di BossFight.tscn)
 		MaxHp = 100;
 		CurrentHp = MaxHp;
 		CanShoot = false;
+		_rng.Randomize();
 
 		AddToGroup("Player");
 		MotionMode = MotionModeEnum.Floating;
 
-		// Disesuaikan dengan nama node "AnimatedSprite2D" pada Player.tscn terbaru
 		_animasi = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 		CallDeferred(nameof(SetSpawnPosition));
 	}
@@ -89,11 +84,11 @@ public partial class BattlePlayer : CharacterBody2D
 		if (sedangDialog || !IsBattleActive)
 		{
 			Velocity = Vector2.Zero;
+			_footstepTimer = 0.0;
 			UpdateAnimation(delta);
 			return;
 		}
 
-		// Update semua timer cooldown & durasi animasi
 		if (_shootCooldownLeft > 0.0) _shootCooldownLeft = Mathf.Max(0.0, _shootCooldownLeft - delta);
 		if (_shootAnimLeft > 0.0) _shootAnimLeft = Mathf.Max(0.0, _shootAnimLeft - delta);
 		if (_hitInvulnLeft > 0.0) _hitInvulnLeft = Mathf.Max(0.0, _hitInvulnLeft - delta);
@@ -109,18 +104,15 @@ public partial class BattlePlayer : CharacterBody2D
 		if (arah.Length() > WalkEnterThreshold)
 		{
 			_facingDirection = arah.Normalized();
-			// Batalkan sisa animasi tembak jika pemain langsung bergerak menghindar
 			_shootAnimLeft = 0.0;
 		}
 
-		// Cek input Dodge (Space)
 		if (!_isDodging && _dodgeCooldownLeft <= 0.0 && Input.IsActionJustPressed("Dodge"))
 		{
 			_shootAnimLeft = 0.0;
 			StartDodge(arah.Length() > 0.1f ? arah.Normalized() : _facingDirection);
 		}
 
-		// Pergerakan Dodge atau Gerak Normal
 		if (_isDodging)
 		{
 			_dodgeTimeLeft -= delta;
@@ -136,9 +128,22 @@ public partial class BattlePlayer : CharacterBody2D
 		{
 			Velocity = arah * Speed;
 			MoveAndSlide();
+
+			if (arah.Length() > WalkEnterThreshold)
+			{
+				_footstepTimer -= delta;
+				if (_footstepTimer <= 0.0)
+				{
+					_footstepTimer = 0.30;
+					AudioManager.Instance?.PlaySfx(SfxType.Footstep, _rng.RandfRange(0.95f, 1.12f));
+				}
+			}
+			else
+			{
+				_footstepTimer = 0.0;
+			}
 		}
 
-		// Cek input Menembak (Klik Kiri ke arah kursor mouse)
 		bool tekanSerang = Input.IsActionPressed("Attack") || Input.IsMouseButtonPressed(MouseButton.Left);
 		if (CanAttack && _shootCooldownLeft <= 0.0 && tekanSerang)
 		{
@@ -156,11 +161,11 @@ public partial class BattlePlayer : CharacterBody2D
 		_dodgeDirection = dir;
 		CurrentAnimState = PlayerAnimState.Dodge;
 
+		AudioManager.Instance?.PlaySfx(SfxType.Dodge);
 		EmitSignal(SignalName.DodgeCooldownChanged, (float)_dodgeCooldownLeft, (float)DodgeCooldown);
 
 		if (_animasi != null)
 		{
-			// Efek visual semburan dash semi-transparan kebiruan
 			_animasi.Modulate = new Color(0.70f, 0.92f, 1.0f, 0.55f);
 		}
 	}
@@ -190,10 +195,10 @@ public partial class BattlePlayer : CharacterBody2D
 		shot.IsPlayerShot = true;
 
 		GetParent().AddChild(shot);
-		_shootCooldownLeft = ShootCooldown;
-		_shootAnimLeft = 0.35; // Putar animasi shoot_* selama 0.35 detik
+		AudioManager.Instance?.PlaySfx(SfxType.Shoot, _rng.RandfRange(0.96f, 1.08f));
 
-		// Arahkan hadap Lana ke arah kursor saat menembak
+		_shootCooldownLeft = ShootCooldown;
+		_shootAnimLeft = 0.16;
 		_facingDirection = aimDir;
 	}
 
@@ -215,7 +220,9 @@ public partial class BattlePlayer : CharacterBody2D
 		}
 		else
 		{
-			float normSpeed = Speed > 0f ? Velocity.Length() / Speed : 0f;
+			float inputMag = Input.GetVector("MoveLeft", "MoveRight", "MoveUp", "MoveDown").Length();
+			float normSpeed = Speed > 0f ? Mathf.Max(Velocity.Length() / Speed, inputMag) : inputMag;
+
 			if (CurrentAnimState != PlayerAnimState.Walk && normSpeed > WalkEnterThreshold)
 			{
 				CurrentAnimState = PlayerAnimState.Walk;
@@ -231,33 +238,71 @@ public partial class BattlePlayer : CharacterBody2D
 		}
 
 		string suffix = GetDirectionSuffix(_facingDirection);
-		string targetAnim = CurrentAnimState switch
+		string statePrefix = CurrentAnimState switch
 		{
-			PlayerAnimState.Walk => $"walk_{suffix}",
-			PlayerAnimState.Shoot => $"shoot_{suffix}",
-			PlayerAnimState.Dodge => $"dodge_{suffix}",
-			PlayerAnimState.Hurt => $"hurt_{suffix}",
-			_ => $"idle_{suffix}"
+			PlayerAnimState.Walk => "walk",
+			PlayerAnimState.Shoot => "shoot",
+			PlayerAnimState.Dodge => "dodge",
+			PlayerAnimState.Hurt => "hurt",
+			_ => "idle"
 		};
 
-		if (_animasi.SpriteFrames.HasAnimation(targetAnim))
+		_animasi.SpeedScale = CurrentAnimState == PlayerAnimState.Walk ? 1.35f : 1.0f;
+
+		string resolvedAnim = ResolveAnimationName(_animasi.SpriteFrames, statePrefix, suffix);
+		if (!string.IsNullOrEmpty(resolvedAnim))
 		{
-			if (_animasi.Animation != targetAnim || !_animasi.IsPlaying())
+			if (_animasi.Animation != resolvedAnim || !_animasi.IsPlaying())
 			{
-				_animasi.Play(targetAnim);
+				_animasi.Play(resolvedAnim);
 			}
 		}
-		else
+	}
+
+	private static string ResolveAnimationName(SpriteFrames frames, string state, string dirId)
+	{
+		string dirEng = dirId switch
 		{
-			string fallback = $"idle_{suffix}";
-			if (_animasi.SpriteFrames.HasAnimation(fallback))
+			"atas" => "up",
+			"bawah" => "down",
+			"kiri" => "left",
+			"kanan" => "right",
+			_ => dirId
+		};
+
+		string[] candidates =
+		{
+			$"{state}_{dirId}",
+			$"{state}_{dirEng}",
+			$"idle_{dirId}",
+			$"idle_{dirEng}"
+		};
+
+		foreach (string candidate in candidates)
+		{
+			if (frames.HasAnimation(candidate)) return candidate;
+		}
+
+		string[] allNames = frames.GetAnimationNames();
+		foreach (string name in allNames)
+		{
+			if (name.Equals($"{state}_{dirId}", StringComparison.OrdinalIgnoreCase) ||
+				name.Equals($"{state}_{dirEng}", StringComparison.OrdinalIgnoreCase))
 			{
-				if (_animasi.Animation != fallback || !_animasi.IsPlaying())
-				{
-					_animasi.Play(fallback);
-				}
+				return name;
 			}
 		}
+
+		foreach (string name in allNames)
+		{
+			if (name.Equals($"idle_{dirId}", StringComparison.OrdinalIgnoreCase) ||
+				name.Equals($"idle_{dirEng}", StringComparison.OrdinalIgnoreCase))
+			{
+				return name;
+			}
+		}
+
+		return "";
 	}
 
 	private static string GetDirectionSuffix(Vector2 dir)
@@ -268,14 +313,13 @@ public partial class BattlePlayer : CharacterBody2D
 
 	public void TakeDamage(int damage)
 	{
-		// Kebal saat sedang Dodge (i-frames) atau baru saja kena hit
 		if (_isDodging || _hitInvulnLeft > 0.0 || CurrentHp <= 0) return;
 
 		CurrentHp = Mathf.Max(0, CurrentHp - damage);
 		_hitInvulnLeft = 0.30;
 		_hurtAnimLeft = 0.25;
 
-		// Umpan balik visual sesuai GDD Tabel 5: Screen Shake + sprite berkedip merah terang
+		AudioManager.Instance?.PlaySfx(SfxType.Hit);
 		CameraShake.Instance?.Shake(4.5f, 7.0f);
 		if (_animasi != null)
 		{

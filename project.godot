@@ -22,6 +22,7 @@ CameraShake="*uid://btgjmug8oebbt"
 DialogueManager="*uid://bghv5rvwajnem"
 ObjectiveHud="*uid://c6akcevao3lpf"
 LightingController="*uid://cb3ambvr7mwhs"
+AudioManager="*uid://denndh6766i8b"
 
 [display]
 

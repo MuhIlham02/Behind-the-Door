@@ -1,20 +1,14 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Mengatur seluruh event cerita di LivingRoom.tscn:
-/// Scene 2 (Bayangan pertama), Scene 3 (Pintu Utama ambil makanan),
-/// Scene 6 (Chase Sequence + Game Over/Retry), Scene 9 (Ambush -> BossFight),
-/// Ending 1 (Good Ending), dan Ending 2 (Bad Ending).
-/// </summary>
 public partial class LivingRoomController : Node2D
 {
 	[ExportGroup("Posisi Objek & Event (Bisa diatur di Inspector)")]
 	[Export] public Vector2 FrontDoorPos = new Vector2(192, -38);
 	[Export] public Vector2 FirstShadowPos = new Vector2(214, 136);
 	[Export] public Vector2 ChaseShadowSpawnPos = new Vector2(218, 148);
-	[Export] public float ChaseSpeed = 155f;           // Sedikit lebih cepat dari Player (150f)
-	[Export] public float ChaseTriggerDistance = 96f;  // Jarak saat Lana mendekat untuk memicu kejaran
+	[Export] public float ChaseSpeed = 112f;
+	[Export] public float ChaseTriggerDistance = 96f;
 	[Export] public Vector2 AmbushTriggerPos = new Vector2(168, 64);
 	[Export] public Vector2 AmbushShadowPos = new Vector2(168, 8);
 	[Export] public float AmbushTriggerRadius = 56f;
@@ -29,6 +23,7 @@ public partial class LivingRoomController : Node2D
 	private bool _ambushTriggered = false;
 	private bool _endingRunning = false;
 	private bool _chaseGameOverShown = false;
+	private bool _s2LungeDone = false;
 
 	public override void _Ready()
 	{
@@ -96,9 +91,11 @@ public partial class LivingRoomController : Node2D
 			case StoryScene.Scene2_LivingRoomFirstShadow:
 				if (!gm.HasFlag("s2_shadow_done"))
 				{
+					_s2LungeDone = false;
 					LightingController.Instance?.SetLightingMode(LightingMode.Normal, 4f, true);
 					GetTree().CreateTimer(0.35).Timeout += () =>
 					{
+						AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.95f);
 						LightingController.Instance?.TriggerFlicker(0.9f, LightingMode.Dim, () =>
 						{
 							_livingShadow.GlobalPosition = FirstShadowPos;
@@ -159,8 +156,6 @@ public partial class LivingRoomController : Node2D
 		RefreshInteractableStates();
 	}
 
-	// ==================== SCENE 6: CHASE SEQUENCE ====================
-
 	private void StartScene6ChaseSequence()
 	{
 		var gm = GameManager.Instance;
@@ -184,7 +179,7 @@ public partial class LivingRoomController : Node2D
 		_chaseEnemy.Mode = ShadowEnemyMode.ChaseOnly;
 		_chaseEnemy.Speed = ChaseSpeed;
 		_chaseEnemy.CatchDistance = 20f;
-		_chaseEnemy.IsActive = false; // Diam dulu sampai Lana mulai mendekat!
+		_chaseEnemy.IsActive = false;
 
 		var col = _chaseEnemy.GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
 		if (col != null)
@@ -204,15 +199,14 @@ public partial class LivingRoomController : Node2D
 		if (!gm.HasFlag("s6_intro_shown"))
 		{
 			gm.SetFlag("s6_intro_shown");
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.85f);
 			DialogueManager.Instance?.StartDialogue("s6_chase_start", () =>
 			{
-				// Tetap diam menatap Lana sampai Lana bergerak mendekat
 				_waitingForChaseTrigger = true;
 			});
 		}
 		else
 		{
-			// Saat Retry Scene 6: tetap diam dulu sampai Lana mulai bergerak
 			_waitingForChaseTrigger = true;
 		}
 	}
@@ -235,8 +229,9 @@ public partial class LivingRoomController : Node2D
 			player.PlayHurtFeedback(0.4);
 		}
 
-		CameraShake.Instance?.Shake(6.5f, 4.0f);
-		LightingController.Instance?.FlashScreen(new Color(0.75f, 0.02f, 0.08f, 0.55f), 0.35f);
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.65f);
+		CameraShake.Instance?.Shake(7.5f, 4.0f);
+		LightingController.Instance?.FlashScreen(new Color(0.80f, 0.02f, 0.08f, 0.65f), 0.40f);
 
 		GetTree().CreateTimer(0.45).Timeout += ShowChaseGameOverScreen;
 	}
@@ -301,8 +296,6 @@ public partial class LivingRoomController : Node2D
 		vbox.AddChild(btnRetry);
 	}
 
-	// ==================== INTERAKSI & EVENT LAINNYA ====================
-
 	private void RefreshInteractableStates()
 	{
 		_objFrontDoor.IsEnabled = false;
@@ -351,20 +344,36 @@ public partial class LivingRoomController : Node2D
 		Node2D player = GetTree().GetFirstNodeInGroup("Player") as Node2D;
 		if (player == null) return;
 
-		// SCENE 6: Bayangan diam dulu, baru mulai mengejar ketika Lana bergerak mendekat / naik
+		if (gm.CurrentScene == StoryScene.Scene2_LivingRoomFirstShadow &&
+			!gm.HasFlag("s2_shadow_done") &&
+			!_s2LungeDone &&
+			_livingShadow.Visible)
+		{
+			float jarakS2 = player.GlobalPosition.DistanceTo(_livingShadow.GlobalPosition);
+			if (jarakS2 <= 78f)
+			{
+				_s2LungeDone = true;
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.25f);
+				CameraShake.Instance?.Shake(4.2f, 7.0f);
+				LightingController.Instance?.FlashScreen(new Color(0.35f, 0.0f, 0.45f, 0.50f), 0.3f);
+				_livingShadow.GlobalPosition = _livingShadow.GlobalPosition.Lerp(player.GlobalPosition, 0.45f);
+			}
+		}
+
 		if (_waitingForChaseTrigger && !_chaseGameOverShown && GodotObject.IsInstanceValid(_chaseEnemy))
 		{
 			float jarakKeBayangan = player.GlobalPosition.DistanceTo(_chaseEnemy.GlobalPosition);
 			if (jarakKeBayangan <= ChaseTriggerDistance || player.GlobalPosition.Y < 118f)
 			{
 				_waitingForChaseTrigger = false;
-				CameraShake.Instance?.Shake(3.0f, 7.0f);
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.30f);
+				CameraShake.Instance?.Shake(5.5f, 6.0f);
+				LightingController.Instance?.FlashScreen(new Color(0.55f, 0.0f, 0.12f, 0.55f), 0.35f);
 				gm.SetObjective("Cepat lari masuk ke kamar tidur!");
 				_chaseEnemy.StartChaseImmediately();
 			}
 		}
 
-		// SCENE 9: Ambush di tengah ruang tengah
 		if (!_ambushTriggered && gm.CurrentScene == StoryScene.Scene9_LivingRoomAmbush)
 		{
 			if (player.GlobalPosition.DistanceTo(AmbushTriggerPos) <= AmbushTriggerRadius)
@@ -381,19 +390,24 @@ public partial class LivingRoomController : Node2D
 		if (gm == null) return;
 
 		gm.CanPause = false;
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.78f);
+
 		LightingController.Instance?.TriggerFlicker(0.8f, LightingMode.HorrorDark, () =>
 		{
-			_livingShadow.GlobalPosition = AmbushShadowPos;
+			_livingShadow.GlobalPosition = player.GlobalPosition + new Vector2(0, -34);
 			_livingShadow.VanishOnApproach = false;
-			_livingShadow.Appear(true);
-			_livingShadow.WalkTo(player.GlobalPosition + new Vector2(0, -24), 38f);
+			_livingShadow.Appear(false);
+			_livingShadow.WalkTo(player.GlobalPosition + new Vector2(0, -20), 42f);
 
-			CameraShake.Instance?.Shake(3.0f, 6.0f);
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.25f);
+			CameraShake.Instance?.Shake(5.0f, 6.0f);
+			LightingController.Instance?.FlashScreen(new Color(0.45f, 0.0f, 0.55f, 0.55f), 0.35f);
 
 			DialogueManager.Instance?.StartDialogue("s9_livingroom_ambush", () =>
 			{
-				CameraShake.Instance?.Shake(6.5f, 4.0f);
-				LightingController.Instance?.FlashScreen(new Color(0.28f, 0.0f, 0.38f, 0.65f), 0.3f);
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.65f);
+				CameraShake.Instance?.Shake(7.0f, 4.0f);
+				LightingController.Instance?.FlashScreen(new Color(0.28f, 0.0f, 0.38f, 0.70f), 0.35f);
 
 				LightingController.Instance?.FadeOverlay(Colors.Black, 1.0f, () =>
 				{
@@ -440,6 +454,7 @@ public partial class LivingRoomController : Node2D
 			RefreshInteractableStates();
 			gm.CanPause = false;
 
+			AudioManager.Instance?.PlaySfx(SfxType.Door, 1.05f);
 			LightingController.Instance?.FadeOverlay(new Color(1.0f, 0.97f, 0.90f, 1.0f), 1.6f);
 			DialogueManager.Instance?.StartDialogue("end1_front_door", ShowGoodEndingScreen);
 			return true;

@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using Godot;
 
-/// <summary>
-/// Fase besar cerita di GDD Behind The Door.
-/// </summary>
 public enum StoryPhase
 {
 	Phase1_SafeZone = 1,
@@ -14,9 +11,6 @@ public enum StoryPhase
 	Ending = 6
 }
 
-/// <summary>
-/// Urutan detail scene cerita (Scene 1 s.d. Scene 10 + 2 Ending).
-/// </summary>
 public enum StoryScene
 {
 	Scene1_WakeUpAndBathroom = 1,
@@ -33,9 +27,6 @@ public enum StoryScene
 	Ending2_BadEnding = 12
 }
 
-/// <summary>
-/// Autoload Singleton pengelola state cerita, objektif, flag interaksi, dan transisi antar scene.
-/// </summary>
 public partial class GameManager : Node
 {
 	public const string SceneMainMenu = "res://scenes/MainMenu.tscn";
@@ -47,7 +38,6 @@ public partial class GameManager : Node
 
 	public static GameManager Instance { get; private set; }
 
-	// Tetap dipertahankan agar script lama (Player, BattlePlayer, InteractionArea) tetap jalan
 	public static string TargetSpawnPoint { get; set; } = "";
 
 	public StoryScene CurrentScene { get; private set; } = StoryScene.Scene1_WakeUpAndBathroom;
@@ -60,7 +50,6 @@ public partial class GameManager : Node
 
 	private readonly HashSet<string> _storyFlags = new();
 
-	// Signal global untuk memberi tahu UI / ruangan saat cerita atau objektif berubah
 	[Signal] public delegate void StorySceneChangedEventHandler(int newScene, int newPhase);
 	[Signal] public delegate void ObjectiveChangedEventHandler(string newObjective);
 	[Signal] public delegate void FlagChangedEventHandler(string flagName, bool value);
@@ -79,6 +68,7 @@ public partial class GameManager : Node
 	public void StartNewGame()
 	{
 		_storyFlags.Clear();
+		DialogueManager.Instance?.StopDialogue();
 		IsDialogueActive = false;
 		IsTransitioning = false;
 		CanPause = true;
@@ -128,6 +118,7 @@ public partial class GameManager : Node
 	public void RetryChaseScene()
 	{
 		GetTree().Paused = false;
+		DialogueManager.Instance?.StopDialogue();
 		IsDialogueActive = false;
 		IsTransitioning = false;
 		CanPause = true;
@@ -144,6 +135,8 @@ public partial class GameManager : Node
 			return;
 		}
 
+		DialogueManager.Instance?.StopDialogue();
+		IsDialogueActive = false;
 		IsTransitioning = true;
 		GetTree().Paused = false;
 		TargetSpawnPoint = spawnPointName ?? "";
@@ -161,7 +154,6 @@ public partial class GameManager : Node
 
 	public bool IsDoorAllowed(string targetScenePath, out string lockedReason)
 	{
-		// Saat Scene 6, tetap boleh keluar dari kamar mandi ke ruang tengah atau lari masuk kamar tidur
 		if (CurrentScene == StoryScene.Scene6_LivingRoomChase &&
 			targetScenePath != SceneBedroom &&
 			targetScenePath != SceneLivingRoom)

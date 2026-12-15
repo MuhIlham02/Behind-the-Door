@@ -1,17 +1,9 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Mengatur keseluruhan alur Boss Fight (Scene 10) sesuai GDD Bagian 3.4:
-/// - Intro dialog -> Tahap 1 Survival (18 detik, canAttack = false)
-/// - Detik 18: Cahaya Keberanian meluncur ke Lana -> Tahap 2 Combat (canAttack = true)
-/// - HP Boss <= 30%: Tahap 3 Desperation (dialog + tembakan 0.6 detik)
-/// - HP Boss == 0 -> Ending 1 (Good Ending di LivingRoom)
-/// - HP Lana == 0 -> Ending 2 (Bad Ending di LivingRoom, tanpa Retry)
-/// </summary>
 public partial class BossFightController : Node2D
 {
-	[Export] public double SurvivalDurationSeconds = 18.0; // Sesuai GDD Bagian 3.4b
+	[Export] public double SurvivalDurationSeconds = 18.0;
 	[Export] public Color ArenaAmbientColor = new Color(0.34f, 0.28f, 0.36f, 1f);
 	[Export] public float PlayerLightScale = 1.6f;
 	[Export] public Vector2 BossStartPos = new Vector2(0, 55);
@@ -55,7 +47,6 @@ public partial class BossFightController : Node2D
 			_player.CanAttack = false;
 			_player.IsBattleActive = false;
 
-			// Selalu tempatkan Lana di depan pintu masuk (SpawnFromLivingRoom), termasuk saat tes F6
 			var spawnMarker = GetNodeOrNull<Marker2D>("SpawnFromLivingRoom");
 			if (spawnMarker != null)
 			{
@@ -92,7 +83,6 @@ public partial class BossFightController : Node2D
 			GameManager.Instance.CanPause = true;
 		}
 
-		// Pastikan posisi Lana tetap di depan pintu setelah CallDeferred selesai
 		var spawnMarker = GetNodeOrNull<Marker2D>("SpawnFromLivingRoom");
 		if (_player != null && spawnMarker != null)
 		{
@@ -114,7 +104,10 @@ public partial class BossFightController : Node2D
 		_battleUI?.UpdatePlayerHp(100, 100);
 		_battleUI?.UpdateEnemyHp(100, 100);
 		_battleUI?.UpdateDodgeCooldown(0f, 1.2f);
+		_battleUI?.SetAttackUnlocked(false);
 		_battleUI?.ShowBattleHud(false);
+
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.80f);
 
 		GetTree().CreateTimer(0.45).Timeout += () =>
 		{
@@ -122,14 +115,13 @@ public partial class BossFightController : Node2D
 		};
 	}
 
-	// ==================== TAHAP 1: SURVIVAL PHASE (0 - 18 DETIK) ====================
-
 	private void StartPhase1Survival()
 	{
 		_isSurvivalPhase = true;
 		_survivalTimeLeft = SurvivalDurationSeconds;
 
 		_battleUI?.ShowBattleHud(true);
+		_battleUI?.SetAttackUnlocked(false);
 		_battleUI?.SetPhaseBanner(
 			$"BERTAHAN HIDUP: {Mathf.CeilToInt((float)_survivalTimeLeft)} dtk  |  [WASD] Gerak  |  [SPACE] Dodge",
 			new Color(0.85f, 0.88f, 1.0f, 1f)
@@ -163,8 +155,6 @@ public partial class BossFightController : Node2D
 		}
 	}
 
-	// ==================== TAHAP 2: CAHAYA KEBERANIAN & COMBAT PHASE ====================
-
 	private void TriggerCourageLight()
 	{
 		if (_battleEnded || _player == null) return;
@@ -172,6 +162,8 @@ public partial class BossFightController : Node2D
 		ClearAllProjectiles();
 		_player.IsBattleActive = false;
 		if (_boss != null) _boss.IsActive = false;
+
+		AudioManager.Instance?.PlaySfx(SfxType.Interact, 1.25f);
 
 		Node2D orb = CreateCourageLightOrb();
 		orb.GlobalPosition = _player.GlobalPosition + new Vector2(0, -110);
@@ -186,6 +178,7 @@ public partial class BossFightController : Node2D
 		{
 			if (GodotObject.IsInstanceValid(orb)) orb.QueueFree();
 
+			AudioManager.Instance?.PlaySfx(SfxType.Interact, 1.50f);
 			CameraShake.Instance?.Shake(3.2f, 7.0f);
 			LightingController.Instance?.FlashScreen(new Color(1.0f, 0.93f, 0.55f, 0.55f), 0.55f);
 
@@ -197,6 +190,7 @@ public partial class BossFightController : Node2D
 				_player.IsBattleActive = true;
 				if (_boss != null) _boss.IsActive = true;
 
+				_battleUI?.SetAttackUnlocked(true);
 				_battleUI?.SetPhaseBanner(
 					"CAHAYA KEBERANIAN AKTIF!  —  [KLIK KIRI] Serang ke Kursor  |  [SPACE] Dodge",
 					new Color(1.0f, 0.92f, 0.45f, 1f)
@@ -241,16 +235,15 @@ public partial class BossFightController : Node2D
 		return pts;
 	}
 
-	// ==================== TAHAP 3: DESPERATION PHASE (HP BOSS <= 30%) ====================
-
 	private void OnBossDesperation()
 	{
 		if (_desperationTriggered || _battleEnded) return;
 		_desperationTriggered = true;
 
 		ClearAllProjectiles();
-		CameraShake.Instance?.Shake(4.0f, 6.0f);
-		LightingController.Instance?.FlashScreen(new Color(0.45f, 0.05f, 0.55f, 0.45f), 0.45f);
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.15f);
+		CameraShake.Instance?.Shake(4.8f, 6.0f);
+		LightingController.Instance?.FlashScreen(new Color(0.45f, 0.05f, 0.55f, 0.55f), 0.45f);
 
 		_battleUI?.SetPhaseBanner(
 			"FASE AKHIR — SOSOK BAYANGAN SEMAKIN AGRESIF!",
@@ -259,8 +252,6 @@ public partial class BossFightController : Node2D
 
 		DialogueManager.Instance?.StartDialogue("s10_boss_desperation");
 	}
-
-	// ==================== PERCABANGAN ENDING (GOOD / BAD ENDING) ====================
 
 	private void OnBossDied()
 	{
@@ -274,6 +265,7 @@ public partial class BossFightController : Node2D
 		if (GameManager.Instance != null) GameManager.Instance.CanPause = false;
 
 		_battleUI?.ShowBattleHud(false);
+		AudioManager.Instance?.PlaySfx(SfxType.Interact, 1.35f);
 		CameraShake.Instance?.Shake(5.0f, 5.0f);
 		LightingController.Instance?.FlashScreen(new Color(1.0f, 0.96f, 0.85f, 0.70f), 0.6f);
 
@@ -306,7 +298,8 @@ public partial class BossFightController : Node2D
 		if (GameManager.Instance != null) GameManager.Instance.CanPause = false;
 
 		_battleUI?.ShowBattleHud(false);
-		CameraShake.Instance?.Shake(6.0f, 4.0f);
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.65f);
+		CameraShake.Instance?.Shake(6.5f, 4.0f);
 
 		DialogueManager.Instance?.StartDialogue("s10_player_defeated", () =>
 		{

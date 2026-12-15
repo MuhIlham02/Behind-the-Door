@@ -1,9 +1,6 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Mengatur objek wastafel, penampakan Cermin Horor (Scene 5), dan suara BRAK di Bathroom.tscn.
-/// </summary>
 public partial class BathroomController : Node2D
 {
 	[ExportGroup("Posisi Objek & Event (Bisa diatur di Inspector)")]
@@ -11,7 +8,7 @@ public partial class BathroomController : Node2D
 	[Export] public Vector2 MirrorShadowPos = new Vector2(16, 98);
 
 	[ExportGroup("Slot Aset Orisinal Aseprite (Opsional)")]
-	[Export] public Texture2D MirrorHorrorTexture; // Slot aset Cermin Horor / Bayangan Cermin
+	[Export] public Texture2D MirrorHorrorTexture;
 
 	private InteractableObject _objSink;
 	private PassiveShadow _mirrorShadow;
@@ -32,7 +29,7 @@ public partial class BathroomController : Node2D
 			ObjectId = "bathroom_sink",
 			PromptText = "[E] Wastafel",
 			Position = SinkPos,
-			IsEnabled = false, // Hanya nyala saat Scene 1 & Scene 5
+			IsEnabled = false,
 			CustomInteractHandler = HandleSinkInteract
 		};
 
@@ -104,7 +101,6 @@ public partial class BathroomController : Node2D
 		var gm = GameManager.Instance;
 		if (gm == null) return false;
 
-		// SCENE 1: Cuci muka normal
 		if (gm.CurrentScene == StoryScene.Scene1_WakeUpAndBathroom && !gm.HasFlag("s1_washed_face"))
 		{
 			gm.SetFlag("s1_washed_face");
@@ -117,7 +113,6 @@ public partial class BathroomController : Node2D
 			return true;
 		}
 
-		// SCENE 5: Cuci muka -> Lampu berkedip -> Bayangan muncul di cermin -> Suara BRAK dari ruang tengah
 		if (gm.CurrentScene == StoryScene.Scene5_BathroomMirrorShadow && !gm.HasFlag("s5_mirror_done"))
 		{
 			gm.SetFlag("s5_mirror_done");
@@ -134,18 +129,24 @@ public partial class BathroomController : Node2D
 		var gm = GameManager.Instance;
 		if (gm == null) return;
 
-		// Tahan gerak Lana sejenak selama adegan horor cermin berlangsung
 		gm.IsDialogueActive = true;
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.90f);
 
 		LightingController.Instance?.TriggerFlicker(0.9f, LightingMode.Dim, () =>
 		{
-			CameraShake.Instance?.Shake(2.5f, 7.0f);
-			LightingController.Instance?.FlashScreen(new Color(0.15f, 0.0f, 0.22f, 0.35f), 0.3f);
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.25f);
+			CameraShake.Instance?.Shake(4.2f, 6.5f);
+			LightingController.Instance?.FlashScreen(new Color(0.25f, 0.0f, 0.32f, 0.55f), 0.35f);
 
-			_mirrorShadow.Appear(true);
+			_mirrorShadow.Appear(false);
+			_mirrorShadow.Scale = new Vector2(1.25f, 1.25f);
 
-			// Tahan penampakan di cermin selama 1.8 detik supaya terlihat jelas oleh pemain
-			GetTree().CreateTimer(1.8).Timeout += () =>
+			GetTree().CreateTimer(0.25).Timeout += () =>
+			{
+				_mirrorShadow.Scale = Vector2.One;
+			};
+
+			GetTree().CreateTimer(1.7).Timeout += () =>
 			{
 				LightingController.Instance?.SetLightingMode(LightingMode.Normal, 4.0f);
 				_mirrorShadow.Disappear(() =>
@@ -154,9 +155,10 @@ public partial class BathroomController : Node2D
 
 					DialogueManager.Instance?.StartDialogue("s5_mirror_shadow", () =>
 					{
-						// Suara BRAK!! keras dari ruang tengah + Screen Shake kuat
-						CameraShake.Instance?.Shake(5.5f, 5.0f);
-						LightingController.Instance?.FlashScreen(new Color(0.05f, 0.0f, 0.08f, 0.55f), 0.35f);
+						AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.62f);
+						AudioManager.Instance?.PlaySfx(SfxType.Hit, 0.55f);
+						CameraShake.Instance?.Shake(7.5f, 4.2f);
+						LightingController.Instance?.FlashScreen(new Color(0.45f, 0.0f, 0.08f, 0.72f), 0.45f);
 
 						DialogueManager.Instance?.StartDialogue("s5_loud_bang", () =>
 						{

@@ -1,10 +1,6 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Mengatur interaksi air minum, kulkas (pesan makanan online), meja makan,
-/// serta penampakan Sosok Bayangan di Kitchen.tscn (Scene 3 & Scene 4).
-/// </summary>
 public partial class KitchenController : Node2D
 {
 	[ExportGroup("Posisi Objek & Event (Bisa diatur di Inspector)")]
@@ -72,7 +68,7 @@ public partial class KitchenController : Node2D
 			Position = KitchenShadowPos,
 			ShadowTexture = ShadowTexture,
 			VanishOnApproach = false,
-			FadeDuration = 0.45f,
+			FadeDuration = 0.40f,
 			Visible = false
 		};
 		AddChild(_kitchenShadow);
@@ -130,8 +126,6 @@ public partial class KitchenController : Node2D
 		}
 	}
 
-	// ==================== HANDLER INTERAKSI OBJEK ====================
-
 	private bool HandleWaterInteract()
 	{
 		var gm = GameManager.Instance;
@@ -165,13 +159,24 @@ public partial class KitchenController : Node2D
 		DialogueManager.Instance?.StartDialogue("s3_fridge_empty", () =>
 		{
 			gm.SetObjective("Tunggu pesanan makanan tiba...");
-			gm.IsDialogueActive = true; // Tahan sebentar menunggu ketukan pintu
+			gm.IsDialogueActive = true;
 
-			GetTree().CreateTimer(1.5).Timeout += () =>
+			GetTree().CreateTimer(1.4).Timeout += () =>
 			{
 				gm.IsDialogueActive = false;
 				gm.SetFlag("s3_food_arrived");
-				CameraShake.Instance?.Shake(2.0f, 8.0f);
+
+				AudioManager.Instance?.PlaySfx(SfxType.Hit, 0.65f);
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.15f);
+				CameraShake.Instance?.Shake(4.8f, 6.5f);
+				LightingController.Instance?.FlashScreen(new Color(0.10f, 0.0f, 0.16f, 0.45f), 0.3f);
+
+				_kitchenShadow.GlobalPosition = KitchenShadowPos;
+				_kitchenShadow.Appear(false);
+				GetTree().CreateTimer(0.28).Timeout += () =>
+				{
+					_kitchenShadow.Visible = false;
+				};
 
 				DialogueManager.Instance?.StartDialogue("s3_door_knock", () =>
 				{
@@ -203,26 +208,34 @@ public partial class KitchenController : Node2D
 		if (gm == null) return;
 
 		gm.IsDialogueActive = true;
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.88f);
 
 		LightingController.Instance?.TriggerFlicker(1.0f, LightingMode.Dim, () =>
 		{
-			CameraShake.Instance?.Shake(2.0f, 7.0f);
+			CameraShake.Instance?.Shake(2.8f, 7.0f);
 			_kitchenShadow.GlobalPosition = KitchenShadowPos;
 			_kitchenShadow.Appear(true);
 
-			// Bayangan berdiri diam di ujung dapur selama 2.2 detik lalu menghilang
-			GetTree().CreateTimer(2.2).Timeout += () =>
+			GetTree().CreateTimer(1.3).Timeout += () =>
 			{
-				_kitchenShadow.Disappear(() =>
-				{
-					LightingController.Instance?.SetLightingMode(LightingMode.Normal, 3.5f);
-					gm.IsDialogueActive = false;
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.25f);
+				CameraShake.Instance?.Shake(5.5f, 5.5f);
+				LightingController.Instance?.FlashScreen(new Color(0.35f, 0.0f, 0.45f, 0.55f), 0.35f);
+				_kitchenShadow.GlobalPosition = KitchenShadowPos + new Vector2(-28, -6);
 
-					DialogueManager.Instance?.StartDialogue("s4_kitchen_shadow", () =>
+				GetTree().CreateTimer(0.45).Timeout += () =>
+				{
+					_kitchenShadow.Disappear(() =>
 					{
-						gm.SetStoryScene(StoryScene.Scene5_BathroomMirrorShadow);
+						LightingController.Instance?.SetLightingMode(LightingMode.Normal, 3.5f);
+						gm.IsDialogueActive = false;
+
+						DialogueManager.Instance?.StartDialogue("s4_kitchen_shadow", () =>
+						{
+							gm.SetStoryScene(StoryScene.Scene5_BathroomMirrorShadow);
+						});
 					});
-				});
+				};
 			};
 		});
 	}

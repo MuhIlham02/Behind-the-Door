@@ -7,10 +7,16 @@ public partial class MainMenu : Control
 
 	public override void _Ready()
 	{
+		GetTree().Paused = false;
+		DialogueManager.Instance?.StopDialogue();
+
 		if (GameManager.Instance != null)
 		{
 			GameManager.Instance.CanPause = false;
+			GameManager.Instance.IsDialogueActive = false;
 		}
+
+		AudioManager.Instance?.PlayBgm(BgmTrack.Ambience);
 
 		_btnPlay = GetNode<Button>("BtnPlay");
 		_btnQuit = GetNode<Button>("BtnQuit");
@@ -21,7 +27,7 @@ public partial class MainMenu : Control
 
 	private void OnPlayPressed()
 	{
-		GD.Print("Tombol PLAY diklik!");
+		AudioManager.Instance?.PlaySfx(SfxType.Interact);
 		if (GameManager.Instance != null)
 		{
 			GameManager.Instance.StartNewGame();
@@ -34,7 +40,7 @@ public partial class MainMenu : Control
 
 	private void OnQuitPressed()
 	{
-		GD.Print("Tombol QUIT diklik!");
+		AudioManager.Instance?.PlaySfx(SfxType.Interact, 0.8f);
 		GetTree().Quit();
 	}
 }

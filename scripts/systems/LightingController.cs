@@ -3,17 +3,13 @@ using Godot;
 
 public enum LightingMode
 {
-	Normal,       // Terang normal (Fase 1 awal)
-	Dim,          // Remang-remang horor (Fase 2-4 & Bad Ending)
-	HorrorDark,   // Gelap mencekam (Chase Scene 6 & Ambush Scene 9)
-	BrightEnding, // Terang hangat cerah (Good Ending)
-	Blackout      // Hampir gelap total
+	Normal,
+	Dim,
+	HorrorDark,
+	BrightEnding,
+	Blackout
 }
 
-/// <summary>
-/// Autoload pengelola pencahayaan ruangan (CanvasModulate), efek flicker berkedip,
-/// serta overlay fade/flash layar (Layer 7, tepat di bawah DialogueManager Layer 8).
-/// </summary>
 public partial class LightingController : CanvasLayer
 {
 	public static LightingController Instance { get; private set; }
@@ -25,7 +21,6 @@ public partial class LightingController : CanvasLayer
 	private Color _targetModulate = new Color(0.55f, 0.53f, 0.52f, 1f);
 	private float _lerpSpeed = 4.0f;
 
-	// Variabel untuk efek lampu berkedip (flicker)
 	private bool _isFlickering = false;
 	private double _flickerTimeLeft = 0.0;
 	private double _nextFlickerStep = 0.0;
@@ -36,7 +31,7 @@ public partial class LightingController : CanvasLayer
 	public override void _Ready()
 	{
 		Instance = this;
-		Layer = 7; // Di atas ObjectiveHUD (5), di bawah DialogueManager (8) & PauseMenu (10)
+		Layer = 7;
 		_rng.Randomize();
 
 		_overlayRect = new ColorRect
@@ -53,7 +48,6 @@ public partial class LightingController : CanvasLayer
 		Node currentScene = GetTree().CurrentScene;
 		if (currentScene != _lastScene)
 		{
-			// Reset kontrol tiap berpindah ruangan agar tidak membawa flicker dari ruangan sebelumnya
 			_lastScene = currentScene;
 			_isFlickering = false;
 			_isControllingModulate = false;
@@ -93,9 +87,6 @@ public partial class LightingController : CanvasLayer
 		}
 	}
 
-	/// <summary>
-	/// Mengubah suasana pencahayaan ruangan (CanvasModulate) secara halus atau instan.
-	/// </summary>
 	public void SetLightingMode(LightingMode mode, float transitionSpeed = 4.0f, bool instant = false)
 	{
 		_isFlickering = false;
@@ -110,9 +101,6 @@ public partial class LightingController : CanvasLayer
 		}
 	}
 
-	/// <summary>
-	/// Memicu lampu ruangan berkedip-kedip horor selama beberapa detik lalu menetap ke endMode.
-	/// </summary>
 	public void TriggerFlicker(float duration = 1.2f, LightingMode endMode = LightingMode.Dim, Action onFinished = null)
 	{
 		_isFlickering = true;
@@ -121,11 +109,10 @@ public partial class LightingController : CanvasLayer
 		_nextFlickerStep = 0.0;
 		_modeAfterFlicker = endMode;
 		_onFlickerFinished = onFinished;
+
+		AudioManager.Instance?.PlaySfx(SfxType.LightFlicker);
 	}
 
-	/// <summary>
-	/// Memunculkan kilatan layar sesaat (mis. kilat merah/gelap horor atau kilat cahaya).
-	/// </summary>
 	public void FlashScreen(Color flashColor, float duration = 0.35f)
 	{
 		if (_overlayRect == null) return;
@@ -135,9 +122,6 @@ public partial class LightingController : CanvasLayer
 		tween.TweenProperty(_overlayRect, "color:a", 0.0f, duration);
 	}
 
-	/// <summary>
-	/// Memudarkan layar ke warna tertentu (mis. hitam untuk transisi/Bad Ending, putih hangat untuk Good Ending).
-	/// </summary>
 	public void FadeOverlay(Color targetColor, float duration = 0.7f, Action onFinished = null)
 	{
 		if (_overlayRect == null)
@@ -154,9 +138,6 @@ public partial class LightingController : CanvasLayer
 		}
 	}
 
-	/// <summary>
-	/// Menghilangkan overlay fade (kembali transparan penuh).
-	/// </summary>
 	public void ClearOverlay(float duration = 0.5f)
 	{
 		if (_overlayRect == null) return;

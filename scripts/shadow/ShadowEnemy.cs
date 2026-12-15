@@ -15,18 +15,13 @@ public enum ShadowAiState
 	Flee
 }
 
-/// <summary>
-/// AI Sosok Bayangan berbasis Finite State Machine (IDLE, CHASE, ATTACK, FLEE),
-/// Pathfinding Grid A*/BFS, hysteresis HP (<=30% masuk agresif, >40% keluar),
-/// serta isyarat visual berkedip (0.3-0.5 detik) sebelum menyerang.
-/// </summary>
 public partial class ShadowEnemy : CharacterBody2D
 {
 	[ExportGroup("Mode & Statistik")]
 	[Export] public ShadowEnemyMode Mode = ShadowEnemyMode.BossFight;
 	[Export] public int MaxHp = 100;
 	public int CurrentHp;
-	[Export] public float Speed = 150f;
+	[Export] public float Speed = 112f;
 	[Export] public float BossMoveSpeed = 65f;
 	[Export] public int ProjectileDamage = 15;
 	[Export] public PackedScene ProjectileScene;
@@ -44,7 +39,6 @@ public partial class ShadowEnemy : CharacterBody2D
 	[Export] public double DesperationShootInterval = 0.6;
 	[Export] public double TelegraphDuration = 0.4;
 
-	// Dipertahankan agar kompatibel dengan LivingRoomController.cs
 	[ExportGroup("Sprite Arah (Kompatibilitas)")]
 	[Export] public Texture2D TextureDepan;
 	[Export] public Texture2D TextureBelakang;
@@ -171,8 +165,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		UpdateAnimasiMusuh(arahKePlayer);
 	}
 
-	// ==================== MODE 1: CHASE SEQUENCE (SCENE 6) ====================
-
 	private void ProcessChaseOnlyMode(double delta, float jarak, Vector2 arahKePlayer)
 	{
 		if (!_isAggro)
@@ -214,8 +206,6 @@ public partial class ShadowEnemy : CharacterBody2D
 			EmitSignal(SignalName.PlayerCaught);
 		}
 	}
-
-	// ==================== MODE 2: BOSS FIGHT (SCENE 10) ====================
 
 	private void ProcessBossFightMode(double delta, float jarak, Vector2 arahKePlayer)
 	{
@@ -319,8 +309,6 @@ public partial class ShadowEnemy : CharacterBody2D
 		}
 	}
 
-	// ==================== PERGERAKAN A* PATHFINDING ====================
-
 	private void MoveAlongPath(double delta, float moveSpeed, Vector2 fallbackDir)
 	{
 		_pathRefreshTimer -= delta;
@@ -388,6 +376,7 @@ public partial class ShadowEnemy : CharacterBody2D
 		if (ProjectileScene == null || _targetPlayer == null) return;
 
 		_shootAnimTimer = 0.35;
+		AudioManager.Instance?.PlaySfx(SfxType.Shoot, 0.65f);
 
 		var shot = ProjectileScene.Instantiate<LightProjectile>();
 		shot.GlobalPosition = GlobalPosition + (arah * 16.0f);
@@ -409,6 +398,7 @@ public partial class ShadowEnemy : CharacterBody2D
 		}
 
 		CurrentHp = Mathf.Max(0, CurrentHp - damage);
+		AudioManager.Instance?.PlaySfx(SfxType.Hit, 0.85f);
 		EmitSignal(SignalName.HpChanged, CurrentHp);
 
 		SetSpriteTint(Colors.White);

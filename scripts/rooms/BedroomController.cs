@@ -1,10 +1,6 @@
 using System;
 using Godot;
 
-/// <summary>
-/// Mengatur seluruh objek interaksi, pencahayaan, dan alur cerita di Bedroom.tscn.
-/// Pop-up [E] pada tiap objek hanya aktif saat memang dibutuhkan oleh fase cerita saat itu.
-/// </summary>
 public partial class BedroomController : Node2D
 {
 	[ExportGroup("Posisi Objek Interaksi (Bisa diatur di Inspector)")]
@@ -18,8 +14,8 @@ public partial class BedroomController : Node2D
 	[ExportGroup("Posisi Event Horor & Aset Opsional")]
 	[Export] public Vector2 WallMessagePos = new Vector2(-18, -10);
 	[Export] public Vector2 ShadowSpawnPos = new Vector2(36, 12);
-	[Export] public Texture2D WallMessageTexture; // Slot aset Aseprite Pesan Dinding (opsional)
-	[Export] public Texture2D ShadowTexture;      // Slot aset Aseprite Sosok Bayangan (opsional)
+	[Export] public Texture2D WallMessageTexture;
+	[Export] public Texture2D ShadowTexture;
 
 	private InteractableObject _objBed;
 	private InteractableObject _objPhone;
@@ -43,12 +39,12 @@ public partial class BedroomController : Node2D
 
 	private void SetupInteractables()
 	{
-		_objBed = CreateInteractable("ObjBed", "bedroom_bed", "[E] Kasur", BedPos, new Vector2(28, 22), HandleBedInteract);
-		_objPhone = CreateInteractable("ObjPhone", "bedroom_phone", "[E] HP", PhonePos, new Vector2(22, 22), HandlePhoneInteract);
-		_objLaptop = CreateInteractable("ObjLaptop", "bedroom_laptop", "[E] Laptop", LaptopPos, new Vector2(26, 22), HandleLaptopInteract);
-		_objCalendar = CreateInteractable("ObjCalendar", "bedroom_calendar", "[E] Kalender", CalendarPos, new Vector2(22, 22), HandleCalendarInteract);
-		_objFriendPhoto = CreateInteractable("ObjFriendPhoto", "bedroom_friend_photo", "[E] Foto Teman", FriendPhotoPos, new Vector2(26, 22), HandleFriendPhotoInteract);
-		_objFamilyPhoto = CreateInteractable("ObjFamilyPhoto", "bedroom_family_photo", "[E] Foto Keluarga", FamilyPhotoPos, new Vector2(22, 22), HandleFamilyPhotoInteract);
+		_objBed = CreateInteractable("ObjBed", "bedroom_bed", "[E] Kasur", BedPos, new Vector2(44, 38), HandleBedInteract);
+		_objPhone = CreateInteractable("ObjPhone", "bedroom_phone", "[E] HP", PhonePos, new Vector2(24, 24), HandlePhoneInteract);
+		_objLaptop = CreateInteractable("ObjLaptop", "bedroom_laptop", "[E] Laptop", LaptopPos, new Vector2(28, 24), HandleLaptopInteract);
+		_objCalendar = CreateInteractable("ObjCalendar", "bedroom_calendar", "[E] Kalender", CalendarPos, new Vector2(24, 24), HandleCalendarInteract);
+		_objFriendPhoto = CreateInteractable("ObjFriendPhoto", "bedroom_friend_photo", "[E] Foto Teman", FriendPhotoPos, new Vector2(28, 24), HandleFriendPhotoInteract);
+		_objFamilyPhoto = CreateInteractable("ObjFamilyPhoto", "bedroom_family_photo", "[E] Foto Keluarga", FamilyPhotoPos, new Vector2(24, 24), HandleFamilyPhotoInteract);
 	}
 
 	private InteractableObject CreateInteractable(
@@ -81,7 +77,7 @@ public partial class BedroomController : Node2D
 
 	private void RefreshInteractableStates()
 	{
-		_objBed.IsEnabled = false;
+		_objBed.IsEnabled = true;
 		_objPhone.IsEnabled = false;
 		_objLaptop.IsEnabled = false;
 		_objCalendar.IsEnabled = false;
@@ -105,13 +101,11 @@ public partial class BedroomController : Node2D
 				break;
 
 			case StoryScene.Scene7_BedroomPhoneAndWall:
-				if (!gm.HasFlag("s7_bed_done"))
-				{
-					_objBed.IsEnabled = true;
-				}
+				_objBed.IsEnabled = !gm.HasFlag("s7_bed_done");
 				break;
 
 			case StoryScene.Scene8_BedroomConfrontAndInvestigate:
+				_objBed.IsEnabled = false;
 				if (gm.HasFlag("s8_can_investigate"))
 				{
 					_objLaptop.IsEnabled = !gm.HasFlag("s8_laptop");
@@ -123,6 +117,7 @@ public partial class BedroomController : Node2D
 				break;
 
 			case StoryScene.Ending1_GoodEnding:
+				_objBed.IsEnabled = false;
 				if (!gm.HasFlag("end1_replied"))
 				{
 					_objPhone.IsEnabled = true;
@@ -132,11 +127,12 @@ public partial class BedroomController : Node2D
 			case StoryScene.Ending2_BadEnding:
 				if (!gm.HasFlag("end2_ignored"))
 				{
+					_objBed.IsEnabled = false;
 					_objPhone.IsEnabled = true;
 				}
-				else if (!_isEndingSequenceRunning)
+				else
 				{
-					_objBed.IsEnabled = true;
+					_objBed.IsEnabled = !_isEndingSequenceRunning;
 				}
 				break;
 		}
@@ -198,11 +194,10 @@ public partial class BedroomController : Node2D
 	private void OnEnterRoom()
 	{
 		var gm = GameManager.Instance;
-		if (gm == null) return;
+		if (gm == null || !IsInsideTree()) return;
 
 		gm.CanPause = true;
 
-		// Jika baru saja berhasil kabur dari kejaran Scene 6, langsung lanjut ke Scene 7!
 		if (gm.CurrentScene == StoryScene.Scene6_LivingRoomChase)
 		{
 			gm.SetStoryScene(StoryScene.Scene7_BedroomPhoneAndWall);
@@ -223,6 +218,7 @@ public partial class BedroomController : Node2D
 					gm.SetFlag("s1_woke_up");
 					GetTree().CreateTimer(0.35).Timeout += () =>
 					{
+						if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 						DialogueManager.Instance?.StartDialogue("s1_wakeup");
 					};
 				}
@@ -231,6 +227,7 @@ public partial class BedroomController : Node2D
 					gm.SetFlag("s1_returned_bedroom");
 					GetTree().CreateTimer(0.25).Timeout += () =>
 					{
+						if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 						DialogueManager.Instance?.StartDialogue("s1_return_bedroom", () =>
 						{
 							gm.SetObjective("Kerjakan tugas di laptop (meja kamar).");
@@ -247,6 +244,7 @@ public partial class BedroomController : Node2D
 					gm.SetFlag("s7_entered");
 					GetTree().CreateTimer(0.3).Timeout += () =>
 					{
+						if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 						DialogueManager.Instance?.StartDialogue("s7_enter_bedroom");
 					};
 				}
@@ -282,8 +280,6 @@ public partial class BedroomController : Node2D
 		RefreshInteractableStates();
 	}
 
-	// ==================== HANDLER INTERAKSI OBJEK ====================
-
 	private bool HandleBedInteract()
 	{
 		var gm = GameManager.Instance;
@@ -303,6 +299,7 @@ public partial class BedroomController : Node2D
 			RefreshInteractableStates();
 			gm.CanPause = false;
 
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.72f);
 			LightingController.Instance?.SetLightingMode(LightingMode.HorrorDark, 1.5f);
 			_bedroomShadow.GlobalPosition = ShadowSpawnPos;
 			_bedroomShadow.VanishOnApproach = false;
@@ -315,26 +312,33 @@ public partial class BedroomController : Node2D
 			return true;
 		}
 
-		return false;
+		DialogueManager.Instance?.StartCustomDialogue("Lana", "Kasurku... Aku belum bisa beristirahat sebelum menyelesaikan urusanku sekarang.");
+		return true;
 	}
 
 	private void TriggerScene7WallAndScene8()
 	{
 		var gm = GameManager.Instance;
-		if (gm == null) return;
+		if (gm == null || !IsInsideTree()) return;
 
-		CameraShake.Instance?.Shake(3.5f, 6.0f);
-		LightingController.Instance?.FlashScreen(new Color(0.5f, 0.0f, 0.08f, 0.35f), 0.4f);
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.85f);
+		CameraShake.Instance?.Shake(5.0f, 5.5f);
+		LightingController.Instance?.FlashScreen(new Color(0.65f, 0.0f, 0.10f, 0.55f), 0.45f);
 
 		LightingController.Instance?.TriggerFlicker(1.3f, LightingMode.Dim, () =>
 		{
+			if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 			gm.SetFlag("s7_wall_shown");
 			_wallMessageNode.Visible = true;
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.15f);
 
 			DialogueManager.Instance?.StartDialogue("s7_wall_message", () =>
 			{
+				if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 				gm.SetStoryScene(StoryScene.Scene8_BedroomConfrontAndInvestigate, "");
 
+				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.80f);
+				CameraShake.Instance?.Shake(3.8f, 6.0f);
 				_bedroomShadow.GlobalPosition = ShadowSpawnPos;
 				_bedroomShadow.VanishOnApproach = false;
 				_bedroomShadow.Appear(true);
@@ -348,8 +352,10 @@ public partial class BedroomController : Node2D
 
 				DialogueManager.Instance?.StartDialogue("s8_shadow_bedroom", () =>
 				{
+					if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 					_bedroomShadow.Disappear(() =>
 					{
+						if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 						LightingController.Instance?.SetLightingMode(LightingMode.Normal, 3.0f);
 						DialogueManager.Instance?.StartDialogue("s8_after_shadow", () =>
 						{
@@ -400,8 +406,11 @@ public partial class BedroomController : Node2D
 			RefreshInteractableStates();
 			DialogueManager.Instance?.StartDialogue("s1_phone_diana", () =>
 			{
-				gm.SetStoryScene(StoryScene.Scene2_LivingRoomFirstShadow);
-				RefreshInteractableStates();
+				TriggerScene1SubtleJumpscare(() =>
+				{
+					gm.SetStoryScene(StoryScene.Scene2_LivingRoomFirstShadow);
+					RefreshInteractableStates();
+				});
 			});
 			return true;
 		}
@@ -438,6 +447,30 @@ public partial class BedroomController : Node2D
 		return false;
 	}
 
+	private void TriggerScene1SubtleJumpscare(Action onDone)
+	{
+		var gm = GameManager.Instance;
+		if (gm != null) gm.IsDialogueActive = true;
+
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.25f);
+		CameraShake.Instance?.Shake(3.2f, 8.0f);
+		LightingController.Instance?.FlashScreen(new Color(0.12f, 0.0f, 0.18f, 0.45f), 0.25f);
+		LightingController.Instance?.SetLightingMode(LightingMode.HorrorDark, 18f, true);
+
+		_bedroomShadow.GlobalPosition = ShadowSpawnPos;
+		_bedroomShadow.VanishOnApproach = false;
+		_bedroomShadow.Appear(false);
+
+		GetTree().CreateTimer(0.28).Timeout += () =>
+		{
+			if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
+			_bedroomShadow.Visible = false;
+			LightingController.Instance?.SetLightingMode(LightingMode.Normal, 14f, true);
+			if (gm != null) gm.IsDialogueActive = false;
+			onDone?.Invoke();
+		};
+	}
+
 	private bool HandleCalendarInteract()
 	{
 		var gm = GameManager.Instance;
@@ -470,8 +503,6 @@ public partial class BedroomController : Node2D
 		}
 		return false;
 	}
-
-	// ==================== LOGIKA INVESTIGASI SCENE 8 ====================
 
 	private void InspectScene8Object(string flagName, string dialogueId)
 	{
@@ -509,26 +540,41 @@ public partial class BedroomController : Node2D
 	private void CheckScene8Completion()
 	{
 		var gm = GameManager.Instance;
-		if (gm == null || gm.CurrentScene != StoryScene.Scene8_BedroomConfrontAndInvestigate) return;
+		if (gm == null || gm.CurrentScene != StoryScene.Scene8_BedroomConfrontAndInvestigate || !IsInsideTree()) return;
 
 		int count = GetScene8InspectCount();
+		if (count == 3 && !gm.HasFlag("s8_mid_scare"))
+		{
+			gm.SetFlag("s8_mid_scare");
+			AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.15f);
+			CameraShake.Instance?.Shake(3.8f, 7.5f);
+			LightingController.Instance?.FlashScreen(new Color(0.25f, 0.0f, 0.32f, 0.45f), 0.3f);
+			_bedroomShadow.GlobalPosition = ShadowSpawnPos;
+			_bedroomShadow.Appear(false);
+			GetTree().CreateTimer(0.32).Timeout += () =>
+			{
+				if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
+				_bedroomShadow.Visible = false;
+			};
+		}
+
 		if (count < 5)
 		{
 			UpdateScene8Objective();
 			return;
 		}
 
-		CameraShake.Instance?.Shake(2.5f, 7.0f);
+		AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 0.85f);
+		CameraShake.Instance?.Shake(3.5f, 6.5f);
 		LightingController.Instance?.TriggerFlicker(1.0f, LightingMode.Dim, () =>
 		{
+			if (!GodotObject.IsInstanceValid(this) || !IsInsideTree()) return;
 			DialogueManager.Instance?.StartDialogue("s9_bedroom_dim", () =>
 			{
 				gm.SetStoryScene(StoryScene.Scene9_LivingRoomAmbush);
 			});
 		});
 	}
-
-	// ==================== LAYAR PENUTUP BAD ENDING ====================
 
 	private void ShowBadEndingScreen()
 	{

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://c6qm610vffn7m" path="res://scenes/Player.tscn" id="10_855lr"]
 [ext_resource type="Script" uid="uid://df4j84xoewk82" path="res://scripts/systems/InteractionArea.cs" id="11_0iscw"]
 [ext_resource type="PackedScene" uid="uid://cgnr4j6571xil" path="res://scenes/PauseMenu.tscn" id="12_1asw2"]
+[ext_resource type="Texture2D" uid="uid://dxr1r051g6ovu" path="res://assets/ui/ibm5150.png" id="14_xyfub"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ykko5"]
 texture = ExtResource("1_60bc4")
@@ -1496,6 +1497,17 @@ size = Vector2(5, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0iscw"]
 size = Vector2(6, 33)
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_p5viw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_xyfub")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [node name="Bedroom" type="Node2D" unique_id=1819504786]
 script = ExtResource("1_mj81a")
 
@@ -1550,3 +1562,9 @@ TargetSpawnPoint = "SpawnFromBedroom"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DoorToLivingRoom/InteractionArea" unique_id=1760152641]
 position = Vector2(93, 15.5)
 shape = SubResource("RectangleShape2D_0iscw")
+
+[node name="laptop" type="AnimatedSprite2D" parent="." unique_id=1254244445]
+position = Vector2(0, -58)
+scale = Vector2(0.5, 0.36718747)
+sprite_frames = SubResource("SpriteFrames_p5viw")
+autoplay = "default"

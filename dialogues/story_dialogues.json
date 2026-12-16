@@ -1,170 +1,168 @@
 {
 	"s1_wakeup": [
-		{ "speaker": "Lana", "text": "Kepalaku berat sekali... Sebaiknya aku ke kamar mandi dulu untuk cuci muka." }
+		{ "speaker": "Lana", "text": "Kepalaku pusing. Sepertinya karena tidur kelamaan deh... Sebaiknya aku cuci muka dulu di kamar mandi." }
 	],
 	"s1_wash_face": [
-		{ "speaker": "Lana", "text": "Air dinginnya lumayan bikin segar... Aku harus balik ke kamar." }
+		{ "speaker": "Lana", "text": "Air dinginnya bikin segar... Sekarang aku harus balik ke kamar." }
 	],
 	"s1_return_bedroom": [
-		{ "speaker": "Lana", "text": "Sepertinya aku harus mulai mengerjakan tugas yang tertunda di laptop." }
+		{ "speaker": "Lana", "text": "Duh... tugasku udah numpuk. Harus mulai ngerjain tugas yang tertunda nih." }
 	],
 	"s1_laptop": [
-		{ "speaker": "Lana", "text": "Kayaknya teman-teman yang lain udah selesai..." },
+		{ "speaker": "Lana", "text": "Kayaknya teman-teman yang lain udah selesai deh..." },
 		{ "speaker": "Lana", "text": "Kenapa aku masih stuck di sini terus ya?" },
 		{ "speaker": "Lana", "text": "Aduh... kenapa sih aku gak paham-paham?!" },
-		{ "speaker": "Narasi", "text": "[Drrt... Drrt...] Handphone-mu di atas kasur berbunyi." }
+		{ "speaker": "Narasi", "text": "[Drrt... Drrt...] Handphone Lana di atas nakas berbunyi." }
 	],
 	"s1_phone_diana": [
 		{ "speaker": "Diana (HP)", "text": "Lan, kamu belakangan ini jarang kelihatan. Kamu gak apa-apa?" },
 		{ "speaker": "Diana (HP)", "text": "Kalau butuh apa-apa, kabarin aku ya, Lan." },
 		{ "speaker": "Lana", "text": "...Aku gak mau bikin dia repot." },
-		{ "speaker": "Narasi", "text": "Lana meletakkan handphone-nya kembali tanpa membalas." },
-		{ "speaker": "Lana", "text": "Tenggorokanku kering... Ambil minum di dapur dulu deh." }
+		{ "speaker": "Narasi", "text": "Lana mengantongi handphone tanpa membalas pesan." },
+		{ "speaker": "Lana", "text": "Tenggorokanku kering... Minum dulu di dapur deh." }
 	],
 	"s2_first_shadow": [
 		{ "speaker": "Lana", "text": "Barusan itu... apa?" },
-		{ "speaker": "Lana", "text": "Mungkin cuma bayangan lampu saja... Sudahlah, aku ke dapur." }
+		{ "speaker": "Lana", "text": "Mungkin cuma bayangan lampu saja... Sudahlah, ayo ke dapur." }
 	],
 	"s3_drink_water": [
 		{ "speaker": "Lana", "text": "Lega juga..." },
 		{ "speaker": "Lana", "text": "Oh iya, aku belum makan dari kemarin. Lapar... Di kulkas masih ada makanan gak ya?" }
 	],
 	"s3_fridge_empty": [
-		{ "speaker": "Lana", "text": "Kosong... udah gak ada makanan lagi." },
+		{ "speaker": "Lana", "text": "Kosong..." },
 		{ "speaker": "Lana", "text": "Pesan online saja deh." },
-		{ "speaker": "Lana", "text": "(Mengetik catatan untuk driver) 'Makanannya tolong letakkan di depan pintu saja ya.'" }
+		{ "speaker": "Lana", "text": "(Mengetik catatan untuk driver) 'Makanannya tolong letakkan di depan pintu saja.'" }
 	],
 	"s3_door_knock": [
-		{ "speaker": "Narasi", "text": "[Tok... Tok... Tok...] Terdengar ketukan pelan dari pintu utama." },
-		{ "speaker": "Lana", "text": "Makanannya sudah sampai. Aku harus ke pintu depan di ruang tengah." }
+		{ "speaker": "Narasi", "text": "[Tok... Tok... Tok...]" },
+		{ "speaker": "Lana", "text": "Makanannya sudah sampai." }
 	],
 	"s3_door_driver_waiting": [
 		{ "speaker": "Lana", "text": "Driver-nya masih di depan..." },
-		{ "speaker": "Lana", "text": "Tunggu sebentar saja sampai dia pergi." },
+		{ "speaker": "Lana", "text": "Tunggu sebentar sampai dia pergi deh." },
 		{ "speaker": "Narasi", "text": "[Ting!] Notifikasi HP: 'Pesanan telah diletakkan di depan pintu.'" }
 	],
 	"s3_door_take_food": [
-		{ "speaker": "Narasi", "text": "Lana membuka pintu sedikit dan segera mengambil bungkusan makanan." },
+		{ "speaker": "Narasi", "text": "Lana membuka pintu dan segera mengambil bungkusan makanan." },
 		{ "speaker": "Lana", "text": "Untung dia gak nunggu. Aku lagi gak mau ngobrol sama siapa-siapa." }
 	],
 	"s4_eat_and_notif": [
 		{ "speaker": "Narasi", "text": "Lana mulai menyantap makanannya dalam diam." },
-		{ "speaker": "Narasi", "text": "[Drrt...] Sebuah pesan baru masuk di handphone." },
-		{ "speaker": "Teman (HP)", "text": "Lana, kalau kamu butuh bantuan, kami selalu ada di sini. Kamu gak harus melewatinya sendirian." },
-		{ "speaker": "Narasi", "text": "Lana hanya membaca pesan itu sebentar, lalu mematikan layar handphone-nya." }
+		{ "speaker": "Narasi", "text": "[Drrt...]" },
+		{ "speaker": "Grup Teman (HP)", "text": "Lana, kita udah lama banget gak lihat kamu. Kalau butuh apa-apa jangan sungkan untuk minta tolong ke kami ya. Kamu gak harus melewatinya sendirian." },
+		{ "speaker": "Narasi", "text": "Lana membaca pesan itu sebentar, lalu mematikan layar handphone." }
 	],
 	"s4_kitchen_shadow": [
-		{ "speaker": "Lana", "text": "Lagi...? Sepertinya aku cuma kurang tidur..." },
-		{ "speaker": "Lana", "text": "Aku cuci muka lagi saja di kamar mandi." }
+		{ "speaker": "Lana", "text": "Lagi...? Sepertinya aku halusinasi deh..." },
+		{ "speaker": "Lana", "text": "Sebaiknya aku cuci muka lagi." }
 	],
 	"s5_mirror_shadow": [
 		{ "speaker": "Lana", "text": "Aku gak halusinasi... Sosok itu beneran ada..." }
 	],
 	"s5_loud_bang": [
-		{ "speaker": "Narasi", "text": "[BRAK!!] Suara hantaman keras menggema dari ruang tengah!" },
+		{ "speaker": "Narasi", "text": "[BRAK!!]" },
 		{ "speaker": "Lana", "text": "Suara apa itu?! Dari ruang tengah...!" }
 	],
 	"s6_chase_start": [
-		{ "speaker": "Lana", "text": "itu..." }
+		{ "speaker": "Lana", "text": "Itu..." }
 	],
 	"s7_enter_bedroom": [
 		{ "speaker": "Lana", "text": "Hah... hah... Sosok barusan itu apa? Aku takut..." },
-		{ "speaker": "Lana", "text": "Aku harus ke kasur... di sana lebih aman." }
+		{ "speaker": "Lana", "text": "Kasur... di sana lebih aman." }
 	],
 	"s7_bed_and_call": [
-		{ "speaker": "Lana", "text": "Aku takut... gimana kalau sosok itu masuk ke sini? Aku harus gimana?" },
-		{ "speaker": "Narasi", "text": "[Drrt... Drrt...] Layar handphone menyala: 'Diana memanggil...'" },
+		{ "speaker": "Lana", "text": "Aku takut... Sosok itu gak akan bisa masuk ke sini, kan?" },
+		{ "speaker": "Narasi", "text": "[Drrt... Drrt...] 'Diana memanggil...'" },
 		{ "speaker": "Lana", "text": "Diana..." },
 		{ "speaker": "Lana", "text": "Aku... aku harus minta tolong Diana..." },
 		{ "speaker": "Lana", "text": "..." },
 		{ "speaker": "Lana", "text": "Tapi kalau aku cerita soal ini, pasti terdengar gak masuk akal. Kalau dia malah mikir aku aneh gimana?" },
 		{ "speaker": "Lana", "text": "Gak... aku gak bisa ngerepotin dia..." },
-		{ "speaker": "Narasi", "text": "Lana menolak panggilan itu dan meletakkan handphone-nya kembali di kasur." }
+		{ "speaker": "Narasi", "text": "Lana menolak panggilan itu dan meletakkan handphone-nya di atas nakas." }
 	],
 	"s7_wall_message": [
-		{ "speaker": "Narasi", "text": "Lampu kamar berkedip liar. Tulisan kelam perlahan muncul di dinding: 'YOU ARE A BURDEN'." },
-		{ "speaker": "Lana", "text": "Nggak... itu gak benar...!" }
+		{ "speaker": "Narasi", "text": "Lampu kamar berkedip kembali. Sebuah tulisan muncul di lantai kamar." },
+		{ "speaker": "Lana", "text": "Nggak... itu gak benar..." }
 	],
 	"s8_shadow_bedroom": [
 		{ "speaker": "Lana", "text": "Apa maumu?! Jangan ganggu aku!" },
 		{ "speaker": "Bayangan", "text": "Kasihan sekali." },
-		{ "speaker": "Bayangan", "text": "Apa pun yang kamu lakukan, kamu akan selalu tertinggal." },
-		{ "speaker": "Bayangan", "text": "Kamu selalu membuat orang lain repot." },
-		{ "speaker": "Bayangan", "text": "Kenapa kamu tidak bisa berhenti mengecewakan orang lain?" }
+		{ "speaker": "Bayangan", "text": "Sekeras apa pun kamu berusaha, semuanya akan sia-sia." },
+		{ "speaker": "Bayangan", "text": "Kamu selalu membuat orang lain repot. Mengecewakan." }
 	],
 	"s8_after_shadow": [
-		{ "speaker": "Lana", "text": "Kenapa semua kata-katanya... terasa begitu dekat denganku?" },
-		{ "speaker": "Lana", "text": "Aku harus memeriksa barang-barang di kamar ini." }
+		{ "speaker": "Lana", "text": "Tunggu... kata-katanya..." },
+		{ "speaker": "Lana", "text": "Kenapa kata-katanya terdengar seperti isi kepalaku sendiri?" },
+		{ "speaker": "Lana", "text": "..." },
+		{ "speaker": "Lana", "text": "Selama ini... apakah pikiranku itu benar?" }
 	],
 	"s8_inspect_laptop": [
-		{ "speaker": "Lana", "text": "Masih banyak tugas yang belum selesai... Setiap kali membukanya, dadaku langsung sesak." }
-	],
-	"s8_inspect_calendar": [
-		{ "speaker": "Lana", "text": "Banyak deadline yang udah terlewat... Waktu terus berjalan, tapi aku cuma diam di tempat." }
+		{ "speaker": "Lana", "text": "Masih banyak tugas yang belum selesai..." },
+		{ "speaker": "Lana", "text": "Setiap kali membukanya, dadaku sesak karena takut nilai yang akan kudapat mengecewakan." }
 	],
 	"s8_inspect_phone": [
-		{ "speaker": "Lana", "text": "Banyak sekali pesan dan telepon yang tidak kubalas... Padahal mereka cuma peduli." }
+		{ "speaker": "Lana", "text": "Aku menjauh karena takut akan merepotkan, tapi ternyata ini membuat mereka khawatir." }
 	],
 	"s8_inspect_friend_photo": [
-		{ "speaker": "Lana", "text": "Foto bersama teman-teman... Dulu kita dekat banget ya." }
+		{ "speaker": "Lana", "text": "Aku kangen kalian. Apakah benar tidak apa-apa kalau aku meminta bantuan?" }
 	],
 	"s8_inspect_family_photo": [
-		{ "speaker": "Lana", "text": "Foto keluarga... Ada tulisan kecil di pojok bawahnya." },
+		{ "speaker": "Lana", "text": "Foto keluargaku... Ada tulisan kecil di pojok bawahnya." },
 		{ "speaker": "Narasi", "text": "'Kami percaya kamu bisa, Lana!'" },
-		{ "speaker": "Lana", "text": "Mereka gak pernah memintaku jadi sempurna... Selama ini, aku sendiri yang terus menekan diriku." }
+		{ "speaker": "Lana", "text": "Mereka gak pernah memintaku jadi sempurna... Selama ini, akulah yang terlalu keras menekan diriku sendiri." }
 	],
 	"s9_bedroom_dim": [
-		{ "speaker": "Narasi", "text": "Lampu kamar kembali meredup. Hawa dingin terasa dari balik pintu..." },
-		{ "speaker": "Lana", "text": "Aku tidak bisa terus bersembunyi di kamar ini." }
+		{ "speaker": "Narasi", "text": "Hawa dingin terasa dari balik pintu..." },
+		{ "speaker": "Lana", "text": "Aku tidak bisa terus bersembunyi di sini." }
 	],
 	"s9_livingroom_ambush": [
 		{ "speaker": "Bayangan", "text": "Kamu tidak bisa selalu kabur, Lana." }
 	],
 	"s10_boss_intro": [
-		{ "speaker": "Bayangan", "text": "Apa pun yang kamu lakukan akan selalu gagal." },
-		{ "speaker": "Bayangan", "text": "Terima saja kenyataannya." },
-		{ "speaker": "Bayangan", "text": "Kamu tidak berguna." }
+		{ "speaker": "Bayangan Batin Lana", "text": "Semua yang kamu lakukan akan selalu gagal." },
+		{ "speaker": "Bayangan Batin Lana", "text": "Terima saja kenyataannya. Kamu pikir mereka peduli pada orang yang mengecewakan?" },
+		{ "speaker": "Bayangan Batin Lana", "text": "Kamu tidak berguna." }
 	],
 	"s10_courage_light": [
-		{ "speaker": "Lana", "text": "Aku gak bisa terus-terusan kabur... Aku harus menghadapi rasa takutku sendiri!" },
-		{ "speaker": "Narasi", "text": "Secercah Cahaya Keberanian menyatu denganmu. Tekan [Klik Kiri] ke arah bayangan untuk menyerang!" }
+		{ "speaker": "Lana", "text": "Aku gak bisa terus-terusan kabur... Aku harus menghadapi pikiran burukku sendiri!" },
+		{ "speaker": "Narasi", "text": "Lana mendapatkan Cahaya Keberanian. Tekan [Klik Kiri] ke arah bayangan untuk menyerang!" }
 	],
 	"s10_boss_desperation": [
-		{ "speaker": "Bayangan", "text": "Kamu hanya akan tetap tertinggal!" },
-		{ "speaker": "Bayangan", "text": "Tidak peduli apa yang kamu lakukan, semuanya hanya mengecewakan!" }
+		{ "speaker": "Bayangan Batin Lana", "text": "Kamu hanya akan tetap tertinggal!" },
+		{ "speaker": "Bayangan Batin Lana", "text": "Tidak peduli apa yang kamu lakukan, semuanya hanya akan kecewa padamu!" }
 	],
 	"s10_boss_defeated": [
-		{ "speaker": "Bayangan", "text": "Kalau kamu bercerita... apa kamu yakin masalahmu akan selesai?" },
-		{ "speaker": "Lana", "text": "Mungkin tidak langsung selesai. Tapi aku tidak perlu menghadapi ini sendirian." }
+		{ "speaker": "Bayangan Batin Lana", "text": "Kalau kamu bercerita... apa kamu yakin masalahmu akan selesai?" },
+		{ "speaker": "Lana", "text": "Mungkin tidak. Tapi... setidaknya aku tidak perlu menghadapi ini sendirian." }
 	],
 	"s10_player_defeated": [
-		{ "speaker": "Bayangan", "text": "Seharusnya kamu mendengarkanku sejak awal." }
+		{ "speaker": "Bayangan Batin Lana", "text": "Seharusnya kamu mendengarkanku sejak awal." }
 	],
 	"end1_livingroom_normal": [
-		{ "speaker": "Narasi", "text": "Cahaya rumah kembali terang dan hangat. Sosok bayangan itu telah benar-benar menghilang." },
+		{ "speaker": "Narasi", "text": "Cahaya rumah kembali terang dan hangat. Sosok bayangan itu telah menghilang." },
 		{ "speaker": "Lana", "text": "Sudah waktunya aku menghubungi Diana." }
 	],
 	"end1_phone_reply": [
 		{ "speaker": "Diana (HP)", "text": "Aku akan menunggu sampai kamu siap untuk cerita." },
-		{ "speaker": "Lana", "text": "(Mengetik balasan) 'Diana... apa boleh kita ketemuan untuk mengobrol?'" },
-		{ "speaker": "Narasi", "text": "Untuk pertama kalinya, Lana menekan tombol Kirim." },
+		{ "speaker": "Lana", "text": "(Mengetik balasan) 'Diana... Maaf aku baru membalas pesanmu sekarang. Apa kita bisa ketemu?'" },
+		{ "speaker": "Narasi", "text": "Untuk pertama kalinya semenjak mengurung diri, Lana membalas pesan Diana." },
 		{ "speaker": "Lana", "text": "Sekarang... aku siap keluar dari rumah ini." }
 	],
 	"end1_front_door": [
-		{ "speaker": "Narasi", "text": "Saat pintu dibuka, cahaya hangat dari luar perlahan menyeruak masuk." },
-		{ "speaker": "Narasi", "text": "Lana melawan rasa takutnya dan melangkah keluar untuk menerima bantuan." }
+		{ "speaker": "Narasi", "text": "Cahaya hangat dari luar perlahan menyeruak masuk." },
+		{ "speaker": "Narasi", "text": "Lana melawan rasa takut dan melangkah keluar untuk menerima bantuan." }
 	],
 	"end2_livingroom_dim": [
 		{ "speaker": "Narasi", "text": "Cahaya rumah tetap remang-remang. Sosok bayangan itu masih berdiri diam di sudut ruangan." },
 		{ "speaker": "Lana", "text": "Aku cuma ingin kembali ke kamar..." }
 	],
 	"end2_phone_ignore": [
-		{ "speaker": "Diana (HP)", "text": "Lana? Kamu gak apa-apa? Kamu bisa bicara ke aku tentang apa pun." },
-		{ "speaker": "Lana", "text": "Maafkan aku..." },
+		{ "speaker": "Diana (HP)", "text": "Lana? Kamu gak apa-apa?" },
 		{ "speaker": "Narasi", "text": "Lana kembali mengabaikan pesan itu." }
 	],
 	"end2_bed_sleep": [
-		{ "speaker": "Narasi", "text": "Lana berbaring di kasur dan memejamkan mata." },
-		{ "speaker": "Narasi", "text": "Lampu kamar perlahan meredup, sementara bayangan itu kembali berdiri diam di pojok kamar..." }
+		{ "speaker": "Narasi", "text": "Lana berbaring kembali di kasur dan memejamkan mata." },
+		{ "speaker": "Lana", "text": "Maafkan aku..." }
 	]
 }

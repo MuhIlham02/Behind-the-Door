@@ -55,6 +55,7 @@ public partial class BossFightController : Node2D
 
 			_player.HpChanged += (hp) => _battleUI?.UpdatePlayerHp(hp, _player.MaxHp);
 			_player.DodgeCooldownChanged += (rem, tot) => _battleUI?.UpdateDodgeCooldown(rem, tot);
+			_player.ShootCooldownChanged += (rem, tot) => _battleUI?.UpdateAttackCooldown(rem, tot);
 			_player.PlayerDied += OnPlayerDied;
 		}
 
@@ -122,10 +123,7 @@ public partial class BossFightController : Node2D
 
 		_battleUI?.ShowBattleHud(true);
 		_battleUI?.SetAttackUnlocked(false);
-		_battleUI?.SetPhaseBanner(
-			$"BERTAHAN HIDUP: {Mathf.CeilToInt((float)_survivalTimeLeft)} dtk  |  [WASD] Gerak  |  [SPACE] Dodge",
-			new Color(0.85f, 0.88f, 1.0f, 1f)
-		);
+		_battleUI?.SetPhaseBanner("", Colors.White);
 
 		if (_player != null)
 		{
@@ -142,11 +140,6 @@ public partial class BossFightController : Node2D
 		if (GameManager.Instance != null && GameManager.Instance.IsDialogueActive) return;
 
 		_survivalTimeLeft -= delta;
-		int detikTersisa = Mathf.Max(0, Mathf.CeilToInt((float)_survivalTimeLeft));
-		_battleUI?.SetPhaseBanner(
-			$"BERTAHAN HIDUP: {detikTersisa} dtk  |  [WASD] Gerak  |  [SPACE] Dodge",
-			new Color(0.85f, 0.88f, 1.0f, 1f)
-		);
 
 		if (_survivalTimeLeft <= 0.0)
 		{
@@ -246,7 +239,7 @@ public partial class BossFightController : Node2D
 		LightingController.Instance?.FlashScreen(new Color(0.45f, 0.05f, 0.55f, 0.55f), 0.45f);
 
 		_battleUI?.SetPhaseBanner(
-			"FASE AKHIR — SOSOK BAYANGAN SEMAKIN AGRESIF!",
+			"FASE AKHIR — BISIKAN BATIN LANA SEMAKIN AGRESIF!",
 			new Color(1.0f, 0.42f, 0.52f, 1f)
 		);
 

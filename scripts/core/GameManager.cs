@@ -74,7 +74,7 @@ public partial class GameManager : Node
 		CanPause = true;
 		TargetSpawnPoint = "";
 
-		SetStoryScene(StoryScene.Scene1_WakeUpAndBathroom);
+		SetStoryScene(StoryScene.Scene1_WakeUpAndBathroom, "");
 		ChangeScene(SceneBedroom, "");
 	}
 

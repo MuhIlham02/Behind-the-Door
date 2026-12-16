@@ -28,7 +28,7 @@ public partial class PassiveShadow : Node2D
 	private float _walkSpeed = 40f;
 	private Action _onWalkArrived;
 
-	public override void _Ready()
+		public override void _Ready()
 	{
 		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
 		if (_sprite == null)
@@ -37,8 +37,17 @@ public partial class PassiveShadow : Node2D
 			AddChild(_sprite);
 		}
 
-		Texture2D tex = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Front-Idle.png");
+		Texture2D tex = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/player/Lana's Front-Idle.png");
 		_sprite.Texture = tex;
+
+		// Jika tekstur berupa spritesheet horizontal (mis. 128x32), ambil 1 frame pertama saja
+		if (tex != null && tex.GetWidth() > tex.GetHeight())
+		{
+			int frameSize = tex.GetHeight();
+			_sprite.RegionEnabled = true;
+			_sprite.RegionRect = new Rect2(0, 0, frameSize, frameSize);
+		}
+
 		_sprite.Modulate = new Color(0.12f, 0.07f, 0.18f, 0.92f);
 		ZIndex = 5;
 	}

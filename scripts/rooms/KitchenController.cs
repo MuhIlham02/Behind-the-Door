@@ -139,7 +139,7 @@ public partial class KitchenController : Node2D
 
 		DialogueManager.Instance?.StartDialogue("s3_drink_water", () =>
 		{
-			gm.SetObjective("Periksa kulkas untuk mencari makanan.");
+			gm.SetObjective("Periksa kulkas.");
 			RefreshInteractableStates();
 		});
 		return true;
@@ -161,26 +161,17 @@ public partial class KitchenController : Node2D
 			gm.SetObjective("Tunggu pesanan makanan tiba...");
 			gm.IsDialogueActive = true;
 
-			GetTree().CreateTimer(1.4).Timeout += () =>
+						GetTree().CreateTimer(1.4).Timeout += () =>
 			{
 				gm.IsDialogueActive = false;
 				gm.SetFlag("s3_food_arrived");
 
-				AudioManager.Instance?.PlaySfx(SfxType.Hit, 0.65f);
-				AudioManager.Instance?.PlaySfx(SfxType.HorrorStinger, 1.15f);
-				CameraShake.Instance?.Shake(4.8f, 6.5f);
-				LightingController.Instance?.FlashScreen(new Color(0.10f, 0.0f, 0.16f, 0.45f), 0.3f);
-
-				_kitchenShadow.GlobalPosition = KitchenShadowPos;
-				_kitchenShadow.Appear(false);
-				GetTree().CreateTimer(0.28).Timeout += () =>
-				{
-					_kitchenShadow.Visible = false;
-				};
+				AudioManager.Instance?.PlaySfx(SfxType.Hit, 0.75f);
+				CameraShake.Instance?.Shake(1.5f, 8.0f);
 
 				DialogueManager.Instance?.StartDialogue("s3_door_knock", () =>
 				{
-					gm.SetObjective("Ambil makanan di pintu utama (ruang tengah).");
+					gm.SetObjective("Ambil makanan di pintu utama.");
 				});
 			};
 		});

@@ -188,10 +188,10 @@ public partial class LivingRoomController : Node2D
 			col.Shape = new RectangleShape2D { Size = new Vector2(12, 8) };
 		}
 
-		_chaseEnemy.TextureDepan = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Front-Idle.png");
-		_chaseEnemy.TextureBelakang = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Back-Idle.png");
-		_chaseEnemy.TextureKiri = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Left-Idle.png");
-		_chaseEnemy.TextureKanan = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/Lana's Right-Idle.png");
+				_chaseEnemy.TextureDepan = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/player/Lana's Front-Idle.png");
+		_chaseEnemy.TextureBelakang = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/player/Lana's Back-Idle.png");
+		_chaseEnemy.TextureKiri = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/player/Lana's Left-Idle.png");
+		_chaseEnemy.TextureKanan = ShadowTexture ?? ResourceLoader.Load<Texture2D>("res://assets/player/Lana's Right-Idle.png");
 
 		_chaseEnemy.PlayerCaught += OnPlayerCaughtInChase;
 		AddChild(_chaseEnemy);

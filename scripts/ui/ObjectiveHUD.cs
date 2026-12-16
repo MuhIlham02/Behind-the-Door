@@ -67,7 +67,7 @@ public partial class ObjectiveHUD : CanvasLayer
 
 		_titleLabel = new Label
 		{
-			Text = "DAFTAR TUGAS"
+			Text = "OBJEKTIF"
 		};
 		if (pixelFont != null) _titleLabel.AddThemeFontOverride("font", pixelFont);
 		_titleLabel.AddThemeFontSizeOverride("font_size", 18);

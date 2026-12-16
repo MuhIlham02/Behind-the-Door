@@ -19,7 +19,7 @@ public partial class BattlePlayer : CharacterBody2D
 	[Export] public PackedScene ProjectileScene;
 	[Export] public int ProjectileDamage = 10;
 	[Export] public float ProjectileSpeed = 360f;
-	[Export] public double ShootCooldown = 0.28;
+	[Export] public double ShootCooldown = 0.6;
 	[Export] public bool CanShoot = false;
 
 	public bool CanAttack
@@ -34,7 +34,8 @@ public partial class BattlePlayer : CharacterBody2D
 	[Signal] public delegate void PlayerDiedEventHandler();
 	[Signal] public delegate void HpChangedEventHandler(int currentHp);
 	[Signal] public delegate void DodgeCooldownChangedEventHandler(float remaining, float total);
-
+	[Signal] public delegate void ShootCooldownChangedEventHandler(float remaining, float total);
+	
 	private AnimatedSprite2D _animasi;
 	private Vector2 _facingDirection = Vector2.Up;
 
@@ -89,7 +90,11 @@ public partial class BattlePlayer : CharacterBody2D
 			return;
 		}
 
-		if (_shootCooldownLeft > 0.0) _shootCooldownLeft = Mathf.Max(0.0, _shootCooldownLeft - delta);
+		if (_shootCooldownLeft > 0.0)
+		{
+			_shootCooldownLeft = Mathf.Max(0.0, _shootCooldownLeft - delta);
+			EmitSignal(SignalName.ShootCooldownChanged, (float)_shootCooldownLeft, (float)ShootCooldown);
+		}
 		if (_shootAnimLeft > 0.0) _shootAnimLeft = Mathf.Max(0.0, _shootAnimLeft - delta);
 		if (_hitInvulnLeft > 0.0) _hitInvulnLeft = Mathf.Max(0.0, _hitInvulnLeft - delta);
 		if (_hurtAnimLeft > 0.0) _hurtAnimLeft = Mathf.Max(0.0, _hurtAnimLeft - delta);
@@ -198,6 +203,7 @@ public partial class BattlePlayer : CharacterBody2D
 		AudioManager.Instance?.PlaySfx(SfxType.Shoot, _rng.RandfRange(0.96f, 1.08f));
 
 		_shootCooldownLeft = ShootCooldown;
+			EmitSignal(SignalName.ShootCooldownChanged, (float)_shootCooldownLeft, (float)ShootCooldown);
 		_shootAnimLeft = 0.16;
 		_facingDirection = aimDir;
 	}

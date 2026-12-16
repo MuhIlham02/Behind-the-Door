@@ -5,7 +5,7 @@ public partial class BathroomController : Node2D
 {
 	[ExportGroup("Posisi Objek & Event (Bisa diatur di Inspector)")]
 	[Export] public Vector2 SinkPos = new Vector2(36, 120);
-	[Export] public Vector2 MirrorShadowPos = new Vector2(16, 98);
+	[Export] public Vector2 MirrorShadowPos = new Vector2(16, 107);
 
 	[ExportGroup("Slot Aset Orisinal Aseprite (Opsional)")]
 	[Export] public Texture2D MirrorHorrorTexture;
@@ -138,12 +138,12 @@ public partial class BathroomController : Node2D
 			CameraShake.Instance?.Shake(4.2f, 6.5f);
 			LightingController.Instance?.FlashScreen(new Color(0.25f, 0.0f, 0.32f, 0.55f), 0.35f);
 
-			_mirrorShadow.Appear(false);
-			_mirrorShadow.Scale = new Vector2(1.25f, 1.25f);
+						_mirrorShadow.Appear(false);
+			_mirrorShadow.Scale = new Vector2(0.95f, 0.95f);
 
 			GetTree().CreateTimer(0.25).Timeout += () =>
 			{
-				_mirrorShadow.Scale = Vector2.One;
+				_mirrorShadow.Scale = new Vector2(0.85f, 0.85f);
 			};
 
 			GetTree().CreateTimer(1.7).Timeout += () =>

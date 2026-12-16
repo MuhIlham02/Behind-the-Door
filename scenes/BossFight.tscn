@@ -1516,13 +1516,13 @@ position = Vector2(1, 165)
 [node name="Player" parent="." unique_id=1881529498 instance=ExtResource("1_5hye2")]
 script = ExtResource("11_vcv4n")
 MaxHp = 100
-Speed = 155.0
+Speed = 140.0
 DodgeSpeed = 340.0
 DodgeDuration = 0.22
 DodgeCooldown = 1.2
 ProjectileScene = ExtResource("12_a5puy")
 ProjectileDamage = 10
-ProjectileSpeed = 300.0
+ProjectileSpeed = 360.0
 CanShoot = false
 
 [node name="PointLight2D" type="PointLight2D" parent="Player" unique_id=1959324189]

@@ -60,7 +60,7 @@ public partial class BattleUI : Control
 	{
 		FontFile pixelFont = ResourceLoader.Load<FontFile>("res://assets/fonts/boldpixels.ttf");
 
-		_enemyHpLabel = CreateHudLabel(pixelFont, "SOSOK BAYANGAN  100 / 100", 18, new Color(0.92f, 0.72f, 1.0f, 1f));
+		_enemyHpLabel = CreateHudLabel(pixelFont, "BISIKAN BATIN LANA  100 / 100", 18, new Color(0.92f, 0.72f, 1.0f, 1f));
 		_enemyHpLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_enemyHpLabel.AnchorLeft = 0.5f;
 		_enemyHpLabel.AnchorRight = 0.5f;
@@ -144,7 +144,7 @@ public partial class BattleUI : Control
 		if (_attackLabel == null) return;
 		if (unlocked)
 		{
-			_attackLabel.Text = "SERANG [KLIK KIRI]: SIAP (CEPAT)";
+			_attackLabel.Text = "SERANG [KLIK KIRI]: SIAP";
 			_attackLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.92f, 0.45f, 1f));
 		}
 		else
@@ -163,7 +163,7 @@ public partial class BattleUI : Control
 		}
 		if (_enemyHpLabel != null)
 		{
-			_enemyHpLabel.Text = $"SOSOK BAYANGAN  {currentHp} / {maxHp}";
+			_enemyHpLabel.Text = $"Bisikan Batin Lana  {currentHp} / {maxHp}";
 		}
 	}
 
@@ -193,6 +193,22 @@ public partial class BattleUI : Control
 		{
 			_dodgeLabel.Text = $"DODGE [SPACE]: {remaining:0.0} dtk";
 			_dodgeLabel.AddThemeColorOverride("font_color", new Color(0.70f, 0.70f, 0.75f, 1f));
+		}
+	}
+	
+		public void UpdateAttackCooldown(float remaining, float total)
+	{
+		if (_attackLabel == null) return;
+
+		if (remaining <= 0.01f)
+		{
+			_attackLabel.Text = "SERANG [KLIK KIRI]: SIAP";
+			_attackLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.92f, 0.45f, 1f));
+		}
+		else
+		{
+			_attackLabel.Text = $"SERANG [KLIK KIRI]: {remaining:0.0} dtk";
+			_attackLabel.AddThemeColorOverride("font_color", new Color(0.70f, 0.70f, 0.75f, 1f));
 		}
 	}
 

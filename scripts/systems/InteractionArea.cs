@@ -4,8 +4,8 @@ public partial class InteractionArea : Area2D
 {
 	[Export] public string TargetScenePath = "";
 	[Export] public string TargetSpawnPoint = "";
-	[Export] public string PromptText = "[E] Pintu";
-	[Export] public Vector2 PromptOffset = new Vector2(0, -18);
+	[Export] public string PromptText = "[E]";
+	[Export] public Vector2 PromptOffset = Vector2.Zero;
 
 	private bool _isPlayerNear = false;
 	private Node2D _promptHolder;
@@ -92,7 +92,7 @@ public partial class InteractionArea : Area2D
 	{
 		if (_promptBox == null) return;
 		Vector2 size = _promptBox.GetCombinedMinimumSize();
-		_promptBox.Position = new Vector2(-size.X * 0.5f, -size.Y);
+		_promptBox.Position = new Vector2(-size.X * 0.5f, -size.Y * 0.5f);
 	}
 
 	public override void _Process(double delta)
